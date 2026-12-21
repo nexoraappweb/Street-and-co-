@@ -1,5 +1,7 @@
-<script src="supabase.js"></script><!doctype html>
+<!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
+<script src="supabase.js"></script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <title>Ma boutique streetwear</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;1,900&family=Knewave&display=swap" rel="stylesheet">
@@ -48,7 +50,7 @@ aside.menu{top:calc(82px + env(safe-area-inset-top,0px));left:10px;right:auto;bo
 .float{position:fixed;z-index:21;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:28px;margin:0}
 #pop{position:fixed;z-index:10;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(290px,72vw);box-shadow:0 10px 30px #0004;background:var(--card);border-radius:16px;padding:14px;text-align:center}[hidden]{display:none!important}
 #load{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;animation:o .4s 1s forwards}#load>*{animation:pu 1s infinite alternate}@keyframes pu{to{transform:scale(1.08)}}@keyframes o{to{opacity:0;visibility:hidden}}
-.snow{position:fixed;top:-20px;z-index:16;pointer-events:none;color:#9ab8;animation:sn 9s linear infinite}@keyframes sn{to{transform:translateY(110vh) rotate(300deg)}}
+.snow{position:fixed;top:-20px;z-index:16;pointer-events:none;color:#9ab8;animation:sn 9s linear infinite}@keyframes sn{to{transform:translate(var(--dx,0px),110vh) rotate(300deg)}}
 @media(min-width:800px){nav{display:flex}.dd:hover div{display:block}.arrows{display:block}.ico[data-act=menu]{display:none}}
 @media(prefers-reduced-motion:reduce){*,header:before,header:after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}#load,.snow{display:none}}
 .pic video,.clip>*,.bgm>*,.pv>*,.th>*{width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover}
@@ -104,7 +106,7 @@ const e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const eur=n=>Number(n).toFixed(2).replace('.',',')+' €';
 const URLS={},src=v=>v?.startsWith('idb:')?URLS[v]||'':v||'',key=v=>v.slice(-48),isV=v=>/^idb:v|^data:video|\.(mp4|webm|mov)(\?|$)/i.test(v);
 const st=v=>{const a=D.adj[key(v)]||{},p=`${a.x??50}% ${a.y??50}%`;return `object-fit:${a.f?'contain':'cover'};object-position:${p};`+(a.z>1?`transform:scale(${a.z});transform-origin:${p}`:'')};
-const media=(v,alt='',c='')=>{const x=`class="${c}" data-m="${e(key(v))}" style="${st(v)}" src="${e(src(v))}"`;return isV(v)?`<video ${x} autoplay muted loop playsinline></video>`:`<img ${x} alt="${e(alt)}">`};
+const media=(v,alt='',c='')=>{const x=`class="${c}" data-m="${e(key(v))}" style="${st(v)}" src="${e(src(v))}"`;return isV(v)?`<video ${x} autoplay muted loop playsinline></video>`:`<img ${x} decoding="async" alt="${e(alt)}">`};
 const pic=(u,t,c='',u2)=>`<div class="pic ${c}">${u?media(u,t)+(u2?media(u2,'','alt'):''):`<h3>${e(t)}</h3>`}</div>`;
 const gal=k=>{const l=(D.extras[k]||[]).filter(x=>x.media);return l.length?`<div class="gal">${l.map(x=>`<figure>${pic(x.media,x.texte)}<figcaption>${e(x.texte)}</figcaption></figure>`).join('')}</div>`:''};
 const db=new Promise((ok,ko)=>{const r=indexedDB.open('boutique',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=ko});
@@ -279,7 +281,7 @@ setInterval(tick,1000);
 setInterval(()=>{const s=$$('.slide');if(!s.length)return;s[slide%s.length].classList.remove('on');slide=(slide+1)%s.length;s[slide].classList.add('on')},4500);
 addEventListener('hashchange',()=>{$('#side').classList.remove('on');render();scrollTo(0,0)});
 $('#load').innerHTML=logo();render();restore().then(()=>{render();$('#load').innerHTML=logo()});
-if(D.general.neige)for(let i=0;i<12;i++)document.body.insertAdjacentHTML('beforeend',`<span class="snow" style="left:${i*8+3}%;animation-delay:-${i*1.7%9}s">❄</span>`);
+if(D.general.neige)for(let i=0;i<28;i++){const r=(a,b)=>(a+Math.random()*(b-a)).toFixed(2);document.body.insertAdjacentHTML('beforeend',`<span class="snow" style="left:${r(0,96)}%;font-size:${r(9,23)}px;animation-duration:${r(6,15)}s;animation-delay:-${r(0,15)}s;--dx:${r(-80,80)}px">❄</span>`)}
 </script><style>
 /* Bannières : image entière */
 .slide{justify-content:center;padding:0 16px 20px}
@@ -1742,13 +1744,17 @@ return `<div class="box sec"><span class="pill">💬 MESSAGES CLIENTS</span><h2 
 function defile(rt){rt.querySelectorAll('.auto').forEach(r=>{if(Date.now()<(r.hold||0)||r.scrollWidth<=r.clientWidth)return;r.scrollLeft+=1;if(r.scrollLeft>=r.scrollWidth-r.clientWidth-1)r.scrollLeft=0})}
 // Section sur la page d’accueil, avant l’inscription aux promotions
 let home;
-function accueil(){const app=document.querySelector('#app');if(location.hash.slice(1)||!app)return;
+// Photos du slide : le texte de la photo (nom exact du produit) donne le lien
+function diapos(){const trouve=t=>{const n=slug(t||'');return t?D.produits.findIndex(p=>slug(p.nom)==n):-1};
+ const l=[...STOCK.map(v=>({v,t:''})),...ex('stock').map(a=>({v:a.media,t:a.texte}))].map(c=>({...c,k:trouve(c.t)}));
+ return l.length?l:D.produits.map((p,k)=>({v:p.image,t:p.nom,k})).filter(c=>c.k!=cur).slice(0,7)}
+function accueil(){const app=document.querySelector('#app');if(!['','#accueil'].includes(location.hash)||!app)return;
  if(!home){home=document.createElement('div');const rt=home.attachShadow({mode:'open'});
   ['pointerdown','touchmove','wheel'].forEach(t=>rt.addEventListener(t,ev=>{const r=ev.target.closest?.('.auto');if(r)r.hold=Date.now()+3000},{passive:true}));
   rt.addEventListener('click',ev=>{const d=rt.querySelector('dialog');if(d.open)return d.close();const z=ev.target.closest('[data-zoom]');if(!z)return;const m=z.querySelector('img,video,.ph').cloneNode(true);if(m.tagName=='VIDEO')m.controls=true;d.innerHTML='<button class="ar">×</button>';d.append(m);d.showModal()});
   setInterval(()=>defile(rt),30)}
  const h=boxes();if(home.last!==h){home.shadowRoot.innerHTML=`<style>${CSS}</style><div class="w">${h}</div><dialog></dialog>`;home.last=h}
- const ref=app.querySelector('#newsletter');ref?ref.before(home):app.append(home)}
+ const av=app.querySelector('#avis'),ref=app.querySelector('#newsletter');av?av.after(home):ref?ref.before(home):app.append(home)}
 function html(i,x){
  const imgs=[x.image,x.image2,...(x.images||[])].filter((v,k,a)=>v&&a.indexOf(v)==k),g=fill(imgs);
  const sizes=(x.tailles||'').split(',').map(v=>v.trim()).filter(Boolean),out=stockDe(x)===0;
@@ -1772,7 +1778,7 @@ ${add}<div class="card" style="padding:8px;text-align:center;font-size:11px;marg
 <div class="sm" style="margin-top:16px">LES MARQUES DISPONIBLES SUR LE SITE</div><div class="row auto" data-loop>${Array(4).fill([...new Set(D.produits.map(p=>p.marque).filter(Boolean))].map(m=>`<a class="br t" href="#c-${slug(m)}">${e(m)}</a>`).join('')).join('')}</div></div>
 <div class="sec"><h2 class="t" style="font-size:19px">La prochaine photo, c’est <em>toi</em> !</h2><span class="star">★★★★★</span> <b>Noté ${note}/5</b><div class="sm">Basé sur ${av.length} avis</div><div class="row auto">${fill(av,4).map(r=>`<div class="card rev"><div class="im" data-zoom>${im(r.image,'📷','Photo client')}</div><p><span class="star">★★★★★</span><br>${e(r.texte||'Exemple : l’avis de ton client s’affichera ici.')}<br><b>${e(r.auteur||'Exemple')}</b></p></div>`).join('')}</div></div>
 ${boxes()}
-<div class="sec p">${head(e(D.general.nom),'Notre marque.<br>Nos articles. <em>Pour toi.</em>','En direct de notre stock.')}<div class="fan">${fill([...STOCK,...ex('stock').map(a=>a.media)]).map(v=>`<div data-zoom>${im(v,'🧥','Photo stock')}</div>`).join('')}</div><div class="flex"><button class="ar" data-do="fl">‹</button><span class="sm">GLISSE POUR VOIR LE STOCK</span><button class="ar" data-do="fr">›</button></div></div>
+<div class="sec p">${head(e(D.general.nom),'Notre marque.<br>Nos articles. <em>Pour toi.</em>','En direct de notre stock.')}<div class="fan">${diapos().map(c=>`<div data-zoom data-p="${c.k}">${im(c.v,'🧥',e(c.t||'Photo stock'))}</div>`).join('')}</div><div class="flex"><button class="ar" data-do="fl">‹</button><span class="sm">GLISSE POUR VOIR LE STOCK</span><button class="ar" data-do="fr">›</button></div></div>
 <div class="fast flex"><span>🔥 <b class="t">Ça part vite : les tailles partent une à une.</b></span><button data-do="size">JE CHOISIS MA TAILLE</button></div></div>
 <div class="sec"><h2 class="t">Vous aimerez <em>aussi</em></h2><div class="row" id="pr">${D.produits.map((p,k)=>k==i?'':`<a class="card prod" href="#produit-${k}"><div class="im">${im(p.image,'👟','Photo')}</div><p><b class="t">${e(p.nom)}</b><br><b class="red">${eur(p.prix)}</b></p></a>`).join('')}</div><input type="range" class="slide" min="0" max="100" value="0" aria-label="Faire défiler les produits"></div>
 <div class="bar">${sizes.length?sel:''}${add}</div><button class="up" data-do="up">↑</button><dialog></dialog>`;
@@ -1804,7 +1810,7 @@ function wire(){
   if(a=='prev'||a=='next')g.scrollBy({left:(a=='next'?1:-1)*g.clientWidth,behavior:'smooth'});
   if(a=='fl'||a=='fr'){pos+=a=='fr'?1:-1;fan()}
   if(a=='up')scrollTo({top:0,behavior:'smooth'});
-  if(a=='size')pick();
+  if(a=='size'){const c=root.querySelectorAll('.fan>div'),n=c.length,k=n?+c[(pos%n+n)%n].dataset.p:-1;if(k>=0&&k!=cur)location.hash='produit-'+k;else pick()}
   if(a=='back')location.hash='';
   if(a=='guide'){d.innerHTML='<p>Guide des tailles : ajoute ton tableau ici.</p>';d.showModal()}
   if(a=='add'){if(q('select')&&!size)return pick();cart.push(cur);sz.push(size);saveCart();location.hash='panier'}
@@ -1812,8 +1818,74 @@ function wire(){
 }
 // Texte sous « Nos marques »
 function plus(){const g=document.querySelector('#marques .grid');if(!g||document.querySelector('#ukplus'))return;
- g.insertAdjacentHTML('afterend','<div id="ukplus" style="text-align:center;margin-top:24px"><p style="font-weight:800;margin-bottom:12px">Et bien d’autres marques à découvrir ✨</p><a href="#c-tout" style="display:inline-block;background:var(--a);color:#fff;border-radius:30px;padding:12px 24px;font-weight:800">Voir plus de modèles →</a></div>')}
+ g.insertAdjacentHTML('afterend','<div id="ukplus" style="text-align:center;margin-top:24px"><p style="font-weight:800;margin-bottom:12px">Et bien d’autres marques à découvrir ✨</p><a href="#nos-marques" style="display:inline-block;background:var(--a);color:#fff;border-radius:30px;padding:12px 24px;font-weight:800">Voir plus de modèles →</a></div>')}
 const old=render;render=function(){old();open();plus();accueil()};
 addEventListener('hashchange',open);open();plus();accueil();
 })();
+</script>
+
+<style>
+body.acc #app>section{max-width:1100px;margin:0 auto}
+body.acc #app>section:not(.hero){padding:40px 16px;border-top:1px solid #8883}
+body.acc #app>section h2:not(.huge){font-size:clamp(24px,6vw,40px);text-align:center;margin-bottom:18px}
+body.acc #app .hd{flex-direction:column;gap:0;margin-bottom:14px}body.acc #app .hd h2{margin-bottom:6px}
+.nm{max-width:1100px;margin:auto}
+.nm [hidden]{display:none!important}#nm-q{margin-bottom:12px}
+.nm-chips,.nm-r{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none}
+.nm-chips{margin-bottom:14px}.nm-chips button{flex:none;margin:0;padding:9px 16px;background:var(--card);color:var(--tx);border:1px solid #8885}
+.nm-b{background:var(--card);border:1px solid #8884;border-radius:18px;padding:12px;margin-bottom:12px}
+.nm-t{display:flex;align-items:center;gap:10px;margin-bottom:10px}.nm-t>img,.nm-t>video{width:46px;height:46px;border-radius:50%}
+.nm-t span{flex:1}.nm-t b,.nm-t small{display:block}.nm-t b{font-size:18px}.nm-t u{font-weight:800;font-size:13px}
+.nm-r>a{flex:0 0 42%;max-width:190px;font-size:12px}.nm-r b{display:block;margin-top:6px}
+.nm-i{aspect-ratio:1;display:grid;place-items:center;overflow:hidden;border-radius:12px;background:#8882;font-size:34px}.nm-i img,.nm-i video{width:100%;height:100%}
+.nm-d summary{list-style:none;cursor:pointer}.nm-d>a{padding-left:24px}
+.dd:focus-within div{display:block}
+</style>
+<script>
+/* Rangement de l'accueil (rien n'est supprimé) + page et menu « Nos marques » */
+const ORDRE=['bannieres','collections','meilleures','affiche','marques','videos','saisons','avis','histoire','manifeste','membre','newsletter'];
+const ranger=o=>[...ORDRE,...o.filter(k=>!ORDRE.includes(k))];
+DEF.ordre=ranger(DEF.ordre);
+if(!D.rangement){D.ordre=ranger(D.ordre);D.rangement=1}
+const toutesMarques=()=>[...new Map([...D.marques.map(m=>m.nom),...D.produits.map(p=>p.marque)].filter(Boolean).map(n=>[slug(n),n])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
+const pageAvant=page;
+page=function(h){
+if(h!='nos-marques')return pageAvant(h);
+const l=toutesMarques().map(n=>({n,p:D.produits.filter(p=>slug(p.marque)==slug(n)),img:D.marques.find(m=>slug(m.nom)==slug(n))?.image}));
+return `<section class="nm"><h2>${br(tf('Nos marques'))}</h2><input id="nm-q" type="search" placeholder="Rechercher une marque ou un modèle…" aria-label="Rechercher une marque ou un modèle"><p id="nm-vide" class="center" hidden>Aucun résultat</p><div class="nm-chips">${l.map((m,i)=>`<button data-nm="${i}">${e(m.n)}</button>`).join('')}</div>${l.map((m,i)=>`<article class="nm-b" id="nm-${i}"><a class="nm-t" href="#c-${slug(m.n)}">${m.img?media(m.img,m.n):''}<span><b>${e(m.n)}</b><small>${m.p.length} modèle${m.p.length>1?'s':''}</small></span><u>Tout voir ›</u></a>${m.p.length?`<div class="nm-r">${m.p.map(p=>`<a href="#produit-${D.produits.indexOf(p)}"><div class="nm-i">${p.image?media(p.image,p.nom):'👟'}</div><b>${e(p.nom)}</b><span>${eur(p.prix)}</span></a>`).join('')}</div>`:'<small>Bientôt disponible</small>'}</article>`).join('')}<div class="center"><a class="btn" href="#c-tout">Voir tout le catalogue</a></div></section>`};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-nm]');if(b)$('#nm-'+b.dataset.nm)?.scrollIntoView({behavior:'smooth'})});
+document.addEventListener('input',ev=>{if(ev.target.id!='nm-q')return;
+const q=slug(ev.target.value.trim());let n=0;
+$$('.nm-b').forEach(b=>{const marque=slug(b.querySelector('.nm-t b').textContent).includes(q);let m=0;
+b.querySelectorAll('.nm-r>a').forEach(l=>{const ok=marque||slug(l.querySelector('b').textContent).includes(q);l.hidden=!ok;if(ok)m++});
+const voir=marque||m>0;b.hidden=!voir;$(`[data-nm="${b.id.slice(3)}"]`).hidden=!voir;if(voir)n++});
+$('#nm-vide').hidden=n>0});
+const liens=c=>toutesMarques().map(n=>`<a class="${c}" href="#c-${slug(n)}">${c?`<b>${e(n)}</b>›`:e(n)}</a>`).join('');
+const menuAvant=drawer;
+drawer=function(mode){menuAvant(mode);if(mode!='menu')return;
+$('#side hr')?.insertAdjacentHTML('beforebegin',`<details class="nm-d"><summary class="mi"><i>🏷️</i><b>${e(tf('Nos marques'))}</b>⌄</summary>${liens('mi')}<a class="mi" href="#nos-marques"><b>Voir toutes les marques</b>›</a></details>`)};
+const dessinAvant=draw;
+draw=function(){dessinAvant();
+document.body.classList.toggle('acc',['','#accueil'].includes(location.hash));
+$('#head nav a[href="#suivi"]')?.insertAdjacentHTML('beforebegin',`<div class="dd"><a href="#nos-marques">${e(tf('Nos marques'))}</a><div>${liens('')}</div></div>`)};
+render();
+</script>
+<style>
+.trio{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;max-width:1100px;margin:auto;padding:28px 16px;border-top:1px solid #8883}
+.trio>section{flex:0 0 84%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 14px;background:var(--card);border:1px solid #8884;border-radius:20px;opacity:1!important;transform:none!important}
+.trio>section>*{max-width:100%}
+.trio .grid{display:block;width:100%}
+.trio .pic{height:140px;min-height:0;aspect-ratio:auto;position:relative;overflow:hidden;border-radius:12px;margin-bottom:14px}
+.trio h2{font-size:23px!important;text-align:center!important;margin:0 0 10px!important}
+.trio p{margin:0 0 10px!important;text-align:center}
+@media(min-width:800px){.trio>section{flex:1}}
+</style>
+<script>
+/* « Histoire », « Ma Marque » et « Club » en cartes côte à côte */
+const renduAvant=render;
+render=function(){renduAvant();
+const c=['histoire','manifeste','membre'].map(k=>$('#app>#'+k)).filter(Boolean);
+if(c.length<2)return;
+const t=document.createElement('div');t.className='trio';c[0].before(t);t.append(...c)};
+render();
 </script>
