@@ -728,7 +728,7 @@ function ajuster(el){
 const k=el.dataset.m;if(!k||D.adj[k]||el.closest('.marq,.th,header,#zoom,#load,.adm,.dots'))return;
 const box=el.parentElement,w=el.naturalWidth||el.videoWidth,h=el.naturalHeight||el.videoHeight;
 if(!w||!h||!box.clientWidth||!box.clientHeight||(el.closest('.mq')&&!box.classList.contains('solo')))return;
-const r=(w/h)/(box.clientWidth/box.clientHeight),img=el.tagName=='IMG',fond=img?couleurBord(el):null,entier=!!fond||r<.78||r>1.28;
+const r=(w/h)/(box.clientWidth/box.clientHeight),img=el.tagName=='IMG',fond=img?couleurBord(el):null,entier=!!fond||r<.97||r>1.03;if(entier)el.style.objectPosition='50% 50%';
 el.style.objectFit=entier?'contain':'cover';
 if(el.classList.contains('alt')){el.style.background=fond||'var(--card)';return}
 box.classList.toggle('entier',entier);const flou=img&&entier&&!fond;box.classList.toggle('flou',flou);box.style.background=fond||'';
@@ -1496,3 +1496,14 @@ const drawI=draw;let lieu=null;
 draw=function(){drawI();if(location.hash!==lieu){lieu=location.hash;$$('details[data-o]').forEach(d=>d.open=true)}};
 render();
 </script>
+<style>
+/* Images entières et centrées */
+.col .pic:has(img,video){aspect-ratio:auto!important;height:auto!important}
+.col .pic img,.col .pic video{position:static!important;display:block;width:100%!important;height:auto!important;margin:0 auto}
+.sai>a>img,.sai>a>video{position:static!important;display:block;width:100%!important;height:auto!important}
+.sai>a:has(>img,>video){display:block;min-height:0!important;height:auto!important}
+.sai>a:has(>img,>video)>span{display:block;padding:16px 20px 20px!important;background:#0d0b0c!important;color:#fff}
+.marq .rev:has(>.pic>img){flex:0 0 auto!important;width:auto!important}
+.marq .rev>.pic:has(>img){aspect-ratio:auto!important;width:auto!important;height:380px!important;background:transparent!important}
+.marq .rev>.pic>img{display:block;width:auto!important;height:100%!important;max-width:80vw}
+</style>
