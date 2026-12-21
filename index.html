@@ -1507,3 +1507,7 @@ render();
 .marq .rev>.pic:has(>img){aspect-ratio:auto!important;width:auto!important;height:380px!important;background:transparent!important}
 .marq .rev>.pic>img{display:block;width:auto!important;height:100%!important;max-width:80vw}
 </style>
+<style>
+/* Hors fiche produit : photo entière et centrée, même avec un ancien zoom réglé dans l’admin */
+:is(.card:not(.rev):not(.reco .card),.col,.brand) .pic>:is(img,video),.sai>a>:is(img,video){object-fit:contain!important;object-position:50% 50%!important;transform:none!important}
+</style>
