@@ -76,7 +76,7 @@ const DEF={
 general:{nom:'MA MARQUE',logo:'',couleur:'#CA0808',whatsapp:'',copyright:'© Ma Marque 2026',neige:true},
 menu:['Chaussures','Doudounes & Vestes','Vêtements','Lacets & Chaussettes','Suivre ma commande','FAQ'],
 bandeau:['Livraison rapide','Paiement sécurisé','Support 7j/7','Satisfait ou remboursé'],
-bannieres:[{badge:'Offre de Noël 🎄',haut:'Jusqu’à',grand:'-30 %',bas:'sur tout le site',bouton:'J’en profite',finOffre:'2026-12-31T23:59',image:''},{badge:'Nouveautés',haut:'Code NOEL10',grand:'-10 %',bas:'sur les sneakers',bouton:'Découvrir',finOffre:'2026-12-31T23:59',image:''}],
+bannieres:[{badge:'Offre de Noël',haut:'Jusqu’à',grand:'-30 %',bas:'sur tout le site',bouton:'J’en profite',finOffre:'2026-12-31T23:59',image:''},{badge:'Nouveautés',haut:'Code NOEL10',grand:'-10 %',bas:'sur les sneakers',bouton:'Découvrir',finOffre:'2026-12-31T23:59',image:''}],
 produits:[P('Sneaker Nuage','Marque A',84.9,129.9),P('Sneaker Rétro','Marque A',79.9,119.9),P('Runner Urbain','Marque B',89.9,139.9),P('Doudoune Polaire','Marque B',149.9,199.9,'Doudounes & Vestes','S,M,L,XL'),P('Veste Imperméable','Marque C',69.9,99.9,'Doudounes & Vestes','S,M,L,XL'),P('Sweat Basique','Marque C',49.9,69.9,'Vêtements','S,M,L,XL'),P('Chaussettes','Marque A',12.9,0,'Lacets & Chaussettes',''),{...P('Casquette Logo','Marque A',24.9,34.9,'Vêtements','Unique'),bestseller:false,alaffiche:false},{...P('Pantalon Cargo','Marque B',59.9,79.9,'Vêtements','S,M,L,XL'),bestseller:false,alaffiche:false}],
 titres:{meilleures:'Nos best-sellers',videos:'Vu sur TikTok',collections:'Nos collections',sneakers:'Nos sneakers',affiche:'Nos coups de cœur',tenue:'Crée ta tenue',avis:'La prochaine photo, c’est toi !',noteAvis:'Les avis de nos clients',saisons:'À chaque saison sa collection',marques:'Nos marques',newsletter:'Soyez au courant de nos promotions !'},
 videos:[C('Déballage 1'),C('Déballage 2'),C('Déballage 3'),C('Déballage 4')],
@@ -109,7 +109,8 @@ const URLS={},src=v=>v?.startsWith('idb:')?URLS[v]||'':v||'',key=v=>v.slice(-48)
 const st=v=>{const a=D.adj[key(v)]||{},p=`${a.x??50}% ${a.y??50}%`;return `object-fit:${a.f?'contain':'cover'};object-position:${p};`+(a.z>1?`transform:scale(${a.z});transform-origin:${p}`:'')};
 const media=(v,alt='',c='')=>{const x=`class="${c}" data-m="${e(key(v))}" style="${st(v)}" src="${e(src(v))}"`;return isV(v)?`<video ${x} autoplay muted loop playsinline></video>`:`<img ${x} decoding="async" alt="${e(alt)}">`};
 const pic=(u,t,c='',u2)=>`<div class="pic ${c}">${u?media(u,t)+(u2?media(u2,'','alt'):''):`<h3>${e(t)}</h3>`}</div>`;
-const gal=k=>{const l=(D.extras[k]||[]).filter(x=>x.media);return l.length?`<div class="gal">${l.map(x=>`<figure>${pic(x.media,x.texte)}<figcaption>${e(x.texte)}</figcaption></figure>`).join('')}</div>`:''};
+const photosAvis=()=>{const l=(D.extras.avis||[]).filter(x=>x.media);return l.length?l.map(x=>({image:x.media,texte:x.texte||'',auteur:''})):D.avis};
+const gal=k=>{const l=(k=='avis'?[]:D.extras[k]||[]).filter(x=>x.media);return l.length?`<div class="gal">${l.map(x=>`<figure>${pic(x.media,x.texte)}<figcaption>${e(x.texte)}</figcaption></figure>`).join('')}</div>`:''};
 const db=new Promise((ok,ko)=>{const r=indexedDB.open('boutique',1);r.onupgradeneeded=()=>r.result.createObjectStore('m');r.onsuccess=()=>ok(r.result);r.onerror=ko});
 db.catch(()=>{});
 const tx=async(mode,f)=>{const d=await db;return new Promise((ok,ko)=>{const t=d.transaction('m',mode),r=f(t.objectStore('m'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=ko})};
@@ -144,13 +145,13 @@ const kdoChoix=()=>{const l=couleursKdo(),s=choixKdo();return l.length?`<div cla
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-kc]');if(!b)return;kdoC=b.dataset.kc;set('kdoC',kdoC);
 /* mise à jour sur place : le formulaire de commande déjà rempli n’est pas effacé */
 $$('[data-kc]').forEach(n=>{const on=n.dataset.kc==kdoC;n.classList.toggle('on',on);n.setAttribute('aria-checked',on)});
-const img=choixKdo()?.image||D.panier.offert?.image;$$('.gift.ok .g-ico').forEach(n=>n.innerHTML=img?media(img):'🎁');
+const img=choixKdo()?.image||D.panier.offert?.image;$$('.gift.ok .g-ico').forEach(n=>n.innerHTML=img?media(img):'');
 if($('#err'))$('#err').textContent=''});
-const recap=()=>`<p class="tl">Sous-total <b>${eur(sum())}</b></p>${off?`<p class="tl">Remise ${off} % <b>-${eur(sum()*off/100)}</b></p>`:''}${cadeauOk()?`<p class="tl">🎁 ${e(D.panier.cadeau)} <b>Offert</b></p>${kdoChoix()}`:''}<h3 class="tl">Total <span>${eur(total())}</span></h3>`;
+const recap=()=>`<p class="tl">Sous-total <b>${eur(sum())}</b></p>${off?`<p class="tl">Remise ${off} % <b>-${eur(sum()*off/100)}</b></p>`:''}${cadeauOk()?`<p class="tl">${e(D.panier.cadeau)} <b>Offert</b></p>${kdoChoix()}`:''}<h3 class="tl">Total <span>${eur(total())}</span></h3>`;
 function cartHTML(){
 if(!cart.length)return '<p class="center">Ton panier est vide.</p><p class="center"><a class="btn" href="#c-tout">Découvrir la boutique</a></p>';
 const g=D.panier,left=g.articlesPourCadeau-cart.length;
-return `<p>${left>0?`Plus que ${left} article(s) pour : ${e(g.cadeau)}`:`🎁 ${e(g.cadeau)} débloqué`}</p><progress max="${g.articlesPourCadeau}" value="${cart.length}"></progress>${lines().map(l=>{const x=D.produits[l.i],k=l.i+'|'+e(l.t);return `<div class="ln"><span class="th">${x?.image?media(x.image):''}</span><div><b>${e(x?.nom)}</b><small>${l.t?'Taille '+e(l.t):''}</small><span class="qty"><button data-line="${k}" data-d="-1" aria-label="Moins">−</button>${l.n}<button data-line="${k}" data-d="1" aria-label="Plus">+</button><button data-line="${k}" data-d="0">Retirer</button></span></div><b>${eur((x?.prix||0)*l.n)}</b></div>`}).join('')}<div class="news"><input placeholder="Code promo" aria-label="Code promo"><button data-act="code">OK</button></div><small>${e(cmsg)}</small>${recap()}<button class="wide" data-act="buy">Commander</button>`}
+return `<p>${left>0?`Plus que ${left} article(s) pour : ${e(g.cadeau)}`:`${e(g.cadeau)} débloqué`}</p><progress max="${g.articlesPourCadeau}" value="${cart.length}"></progress>${lines().map(l=>{const x=D.produits[l.i],k=l.i+'|'+e(l.t);return `<div class="ln"><span class="th">${x?.image?media(x.image):''}</span><div><b>${e(x?.nom)}</b><small>${l.t?'Taille '+e(l.t):''}</small><span class="qty"><button data-line="${k}" data-d="-1" aria-label="Moins">−</button>${l.n}<button data-line="${k}" data-d="1" aria-label="Plus">+</button><button data-line="${k}" data-d="0">Retirer</button></span></div><b>${eur((x?.prix||0)*l.n)}</b></div>`}).join('')}<div class="news"><input placeholder="Code promo" aria-label="Code promo"><button data-act="code">OK</button></div><small>${e(cmsg)}</small>${recap()}<button class="wide" data-act="buy">Commander</button>`}
 function checkout(){if(!cart.length)return box('Commande',cartHTML());
 return box('Livraison',`${users[me]?'':'<p>Déjà client ? <a href="#compte"><u>Connecte-toi</u></a></p>'}${coords(users[me])}<h4>Récapitulatif</h4>${lines().map(l=>`<p class="tl">${l.n} × ${e(D.produits[l.i]?.nom)} ${e(l.t)}<b>${eur((D.produits[l.i]?.prix||0)*l.n)}</b></p>`).join('')}${recap()}<p id="err" role="alert"></p>${D.general.whatsapp?'<button class="wide" data-act="wacmd">Commander par WhatsApp</button>':''}<button class="wide k" data-act="confirm">Confirmer (test)</button><small>Paiement non branché : aucune somme n’est débitée.</small>`)}
 const thanks=()=>box('Merci !',`<p class="center">Ta commande <b>${e(last)}</b> est enregistrée.</p>${steps()}<p class="center"><a class="btn" href="#suivi">Suivre</a><a class="btn line" href="#c-tout">Continuer mes achats</a></p>`);
@@ -191,7 +192,7 @@ sec('videos',`<p class="center"><b>${e(X.tiktok)}</b></p>${title('videos')}<p cl
 sec('collections',title('collections')+`<div class="grid">${D.collections.map(c=>`<a class="col" href="#c-${slug(c.nom)}">${pic(c.image,'')}<span class="br">${e(c.nom)}</span></a>`).join('')}</div>`)+
 sec('sneakers',title('sneakers')+`<div class="tabs">${brands.map(b=>`<button data-tab="${e(b)}" class="${b==tab?'on':''}">${e(b)}</button>`).join('')}</div>`+row(D.produits.filter(p=>p.marque==tab&&p.categorie=='Chaussures').map(card).join(''))+`<p class="center"><a class="btn k" href="#c-chaussures-${slug(tab)}">Voir plus</a></p>`)+
 sec('affiche',coups())+
-sec('avis',title('avis')+`<p class="center"><span class="st">★★★★★</span> <b>${e(X.preuve)}</b><br>${e(T.noteAvis)}</p><div class="row">${D.avis.map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div><span class="st">★★★★★</span><p>${e(a.texte)}</p><b>${e(a.auteur)}</b></div></div>`).join('')}</div>`)+
+sec('avis',title('avis')+`<p class="center"><span class="st">★★★★★</span> <b>${e(X.preuve)}</b><br>${e(T.noteAvis)}</p><div class="row">${photosAvis().map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div><span class="st">★★★★★</span><p>${e(a.texte)}</p><b>${e(a.auteur)}</b></div></div>`).join('')}</div>`)+
 sec('saisons',title('saisons')+`<div class="grid">${D.saisons.map(x=>`<div>${pic(x.image,x.nom)}<h3>${e(x.nom)}</h3><p>${e(x.texte)}</p><a class="btn" href="#c-${slug(D.menu[1]?.nom)}">Voir la collection</a></div>`).join('')}</div>`)+
 sec('histoire',`<div class="grid">${pic(D.histoire.image,'Votre photo')}<div><h2>${br(D.histoire.titre)}</h2><p>${e(D.histoire.texte)}</p>${all}</div></div>`)+
 sec('marques',title('marques')+`<div class="grid two">${D.marques.slice(0,4).map(m=>{const l=D.produits.filter(p=>p.marque==m.nom);return `<a class="mq" href="#c-${slug(m.nom)}"><div><em>${e(m.nom)}</em><small>${l.length} modèles</small>${(m.image?[m]:l.filter(p=>p.image).slice(0,3)).map(p=>media(p.image)).join('')}</div><h3>Collection ${e(m.nom)}</h3><u>Découvrir la collection →</u></a>`}).join('')}</div>`)+
@@ -204,7 +205,7 @@ if(!u)return box('Espace client',`<div class="tabs"><button data-auth="in" class
 return box('Espace client',`<div class="ln"><span class="av">${e(u.nom[0])}</span><div><b>${e(u.nom)}</b><small>${e(me)}</small></div></div><div class="tabs"><button data-ctab="cmd" class="${on(ctab=='cmd')}">Commandes (${u.cmd.length})</button><button data-ctab="info" class="${on(ctab=='info')}">Mes infos</button></div>${ctab=='cmd'?u.cmd.map(c=>`<details><summary>${e(c.num)}, ${eur(c.total)}</summary><p>${e(c.date)} : ${e(c.liste)}</p>${steps()}</details>`).join('')||'<p class="center">Aucune commande pour le moment.<br><a class="btn" href="#c-tout">Voir la boutique</a></p>':coords(u)+'<button class="wide" data-act="adr">Enregistrer</button>'}<button class="wide line" data-act="out">Se déconnecter</button>`)}
 const L={general:'Réglages',nom:'Nom',logo:'Logo',couleur:'Couleur principale',whatsapp:'WhatsApp',copyright:'Copyright',neige:'Effet neige (au prochain chargement)',visible:'Afficher cette section',produits:'Produits',marque:'Marque',categorie:'Catégorie',prix:'Prix (€)',ancien:'Ancien prix (€)',tailles:'Tailles (séparées par des virgules)',description:'Description',image:'Photo / vidéo',image2:'Média au survol',bestseller:'Best-seller',alaffiche:'Coup de cœur',bannieres:'Diapos',badge:'Badge',haut:'Texte du haut',grand:'Grand texte',bas:'Texte du bas',bouton:'Bouton',finOffre:'Fin de l’offre',bandeau:'Messages',video:'Vidéo',videos:'Vidéos',tiktok:'Compte TikTok',sousTikTok:'Sous-titre',collections:'Collections',avis:'Avis',preuve:'Texte de la note',auteur:'Auteur',texte:'Texte',saisons:'Saisons',histoire:'Histoire',titre:'Titre',marques:'Marques',manifeste:'Manifeste',surtitre:'Surtitre',membre:'Club',panier:'Panier et popup',articlesPourCadeau:'Articles pour le cadeau',cadeau:'Cadeau',code:'Code promo',remisePourcent:'Remise (%)',menu:'Rubriques',sous:'Sous-menus',slogan:'Slogan',choisis:'Titre du choix de marque',faq:'Questions',question:'Question',reponse:'Réponse',pages:'Pages',contenu:'Contenu'};
 const NEW={produits:P('Nouveau produit','Marque A',0,0),bandeau:'Nouveau message',bannieres:DEF.bannieres[0],videos:DEF.videos[0],collections:C('Nouvelle collection'),saisons:{nom:'Titre',texte:'Texte',image:''},avis:{auteur:'Prénom',texte:'Avis',image:''},marques:C('Nouvelle marque'),menu:{nom:'Nouvelle rubrique',sous:[]},faq:{question:'Question',reponse:'Réponse'},pages:{nom:'Nouvelle page',contenu:''}};
-const TABS=[['general','⚙️ Général','general'],['produits','Produits','produits'],['bannieres','Bannières','bannieres'],['bandeau','Bandeau','bandeau'],['meilleures','Best-sellers','titres.meilleures'],['videos','Vidéos','titres.videos textes.tiktok textes.sousTikTok videos'],['collections','Collections','titres.collections collections'],['sneakers','Sneakers','titres.sneakers'],['affiche','❤️ Coups de cœur','titres.affiche'],['avis','Avis','titres.avis titres.noteAvis textes.preuve avis'],['saisons','Saisons','titres.saisons saisons'],['histoire','Histoire','histoire'],['marques','Marques','titres.marques marques'],['manifeste','Manifeste','manifeste'],['membre','Club','membre'],['newsletter','Newsletter','titres.newsletter'],['popup','Popup et panier','panier'],['menu','Menu','menu textes.slogan textes.choisis'],['faq','FAQ et pages','faq pages']];
+const TABS=[['general','Général','general'],['produits','Produits','produits'],['bannieres','Bannières','bannieres'],['bandeau','Bandeau','bandeau'],['meilleures','Best-sellers','titres.meilleures'],['videos','Vidéos','titres.videos textes.tiktok textes.sousTikTok videos'],['collections','Collections','titres.collections collections'],['sneakers','Sneakers','titres.sneakers'],['affiche','❤️ Coups de cœur','titres.affiche'],['avis','Avis','titres.avis titres.noteAvis textes.preuve avis'],['saisons','Saisons','titres.saisons saisons'],['histoire','Histoire','histoire'],['marques','Marques','titres.marques marques'],['manifeste','Manifeste','manifeste'],['membre','Club','membre'],['newsletter','Newsletter','titres.newsletter'],['popup','Popup et panier','panier'],['menu','Menu','menu textes.slogan textes.choisis'],['faq','FAQ et pages','faq pages']];
 let atab='general';
 const items=(v,p,name)=>v.map((x,i)=>{const o=typeof x=='object',t=String((o?x.nom||x.question||x.auteur||x.badge||x.texte:x)||name+' '+(i+1)),m=o&&(x.video||x.image||x.media);
 return `<details class="it" data-q="${e(t.toLowerCase())}"><summary>${m?`<span class="th">${media(m)}</span>`:''}${e(t)}</summary>${field(x,p+'.'+i,o?'':name,1)}<div><button class="line" data-mv="${p}.${i}" data-d="-1" aria-label="Monter">↑</button><button class="line" data-mv="${p}.${i}" data-d="1" aria-label="Descendre">↓</button><button class="line" data-dup="${p}.${i}">Dupliquer</button><button data-del="${p}.${i}">Supprimer</button></div></details>`}).join('');
@@ -238,7 +239,7 @@ const io=new IntersectionObserver(x=>x.forEach(n=>n.isIntersecting&&n.target.cla
 tick()}
 function drawer(mode){
 const s=$('#side');s.className=mode=='menu'?'menu on':'on';s.onclick=ev=>ev.target.closest('a')&&s.classList.remove('on');
-if(mode=='menu'){const item=(h,i,t)=>`<a class="mi" href="#${h}"><i>${i}</i><b>${e(t)}</b>›</a>`;s.innerHTML=`<p>${e(D.textes.slogan)}</p><input id="q" placeholder="Rechercher une paire…"><div id="res"></div><div class="chips">${D.menu.slice(0,2).map(m=>`<a class="btn k" href="#c-${slug(m.nom)}">${e(m.nom.split(' ')[0])}</a>`).join('')}<a class="btn soft" href="#c-tout">Tout voir</a></div><h4>Boutique</h4>${D.menu.map((m,i)=>item('c-'+slug(m.nom),['👟','🧥','👕','🧦'][i]||'🛍',m.nom)).join('')}<hr><h4>Aide</h4>${item('suivi','🚚','Suivre ma commande')}${item('faq','❓','F.A.Q.')}<hr><br><div class="grid two">${langBtns()}</div>`;return}
+if(mode=='menu'){const item=(h,i,t)=>`<a class="mi" href="#${h}"><i>${i}</i><b>${e(t)}</b>›</a>`;s.innerHTML=`<p>${e(D.textes.slogan)}</p><input id="q" placeholder="Rechercher une paire…"><div id="res"></div><div class="chips">${D.menu.slice(0,2).map(m=>`<a class="btn k" href="#c-${slug(m.nom)}">${e(m.nom.split(' ')[0])}</a>`).join('')}<a class="btn soft" href="#c-tout">Tout voir</a></div><h4>Boutique</h4>${D.menu.map((m,i)=>item('c-'+slug(m.nom),['','','',''][i]||'',m.nom)).join('')}<hr><h4>Aide</h4>${item('suivi','','Suivre ma commande')}${item('faq','','F.A.Q.')}<hr><br><div class="grid two">${langBtns()}</div>`;return}
 if(mode=='search'){s.innerHTML=`<button data-act="close">Fermer</button><input id="q" placeholder="Rechercher un produit"><div id="res"></div>`;return}
 s.innerHTML=`<button data-act="close">Fermer</button><h2>Ton panier</h2>${cartHTML()}<a class="btn line" href="#panier">Voir le panier</a>`}
 function save(){msg=set('site',D)?'':'Stockage plein : utilisez des images plus légères.'}
@@ -264,7 +265,7 @@ if(a=='buy'&&cart.length){$('#side').classList.remove('on');location.hash='comma
 if(a=='confirm'||a=='wacmd'){const c=read();if(!cart.length||Object.values(c).some(v=>!v)){$('#err').textContent='Remplis tous les champs.';return}
 if(cadeauOk()&&couleursKdo().length&&!choixKdo()){$('#err').textContent='Choisis la couleur de ton cadeau.';return}
 const who=users[me]?me:'invite';users[who]||={nom:'Invité',adr:'',cmd:[]};
-const o={num:'CMD'+String(Date.now()).slice(-6),date:new Date().toLocaleDateString('fr'),liste:lines().map(l=>`${l.n} × ${D.produits[l.i]?.nom} ${l.t}`).join(', ')+(cadeauOk()?', 🎁 '+nomKdo()+' (offert)':''),total:total(),c};
+const o={num:'CMD'+String(Date.now()).slice(-6),date:new Date().toLocaleDateString('fr'),liste:lines().map(l=>`${l.n} × ${D.produits[l.i]?.nom} ${l.t}`).join(', ')+(cadeauOk()?', '+nomKdo()+' (offert)':''),total:total(),c};
 if(a=='wacmd')window.open(waLink(`Commande ${o.num}\n${o.liste}\nTotal : ${eur(o.total)}\n${c.nom}, ${c.tel}\n${c.adr}, ${c.cp} ${c.ville}`),'_blank');
 users[who].cmd.unshift(o);if(who==me)Object.assign(users[me],c);set('users',users);last=o.num;cart=[];sz=[];off=0;cmsg='';kdoC='';set('kdoC','');saveCart();location.hash='merci'}
 if(a=='track'){const c=Object.values(users).flatMap(u=>u.cmd).find(c=>c.num==$('#num').value.trim().toUpperCase());$('#found').innerHTML=c?`<p><b>${e(c.num)}</b> du ${e(c.date)} : ${e(c.liste)}</p>${steps()}`:'Commande introuvable sur cet appareil.'}
@@ -383,8 +384,7 @@ draw0();
 const ex=k=>(D.extras[k]||[]).filter(x=>x.media);
 ex('bannieres').forEach(x=>$('#bannieres')?.insertAdjacentHTML('beforeend',`<div class="slide"><div class="bgm">${media(x.media)}</div></div>`));
 const r=$('#avis .row');
-if(r){r.insertAdjacentHTML('beforeend',ex('avis').map(x=>`<div class="card rev">${pic(x.media,x.texte)}</div>`).join(''));
-const n=r.children.length;
+if(r){const n=r.children.length;
 if(n){const t=Math.ceil(4/n),c=r.innerHTML.repeat(t);r.className='marq';r.innerHTML=`<div style="animation-duration:${n*t*3}s">${c+c}</div>`}}
 $$('.slide').forEach(s=>{const b=s.querySelector(':scope>.bgm');if(!b)return;s.classList.add('vis');const rest=[...s.children].filter(c=>c!==b);if(rest.length){const o=document.createElement('div');o.className='over';o.append(...rest);s.append(o)}});
 if($('.plist'))filtrer()};
@@ -571,7 +571,7 @@ Voir le panier|View cart|Ver la cesta|Warenkorb ansehen|Vedi il carrello|Bekijk 
 Ton panier est vide.|Your cart is empty.|Tu cesta está vacía.|Dein Warenkorb ist leer.|Il carrello è vuoto.|Je winkelwagen is leeg.|O carrinho está vazio.|سلتك فارغة.
 Découvrir la boutique|Browse the shop|Ir a la tienda|Zum Shop|Scopri il negozio|Ontdek de winkel|Descobrir a loja|تصفح المتجر
 Plus que {n} article(s) pour : {x}|{n} more item(s) to get: {x}|Faltan {n} artículo(s) para: {x}|Noch {n} Artikel für: {x}|Ancora {n} articolo/i per: {x}|Nog {n} artikel(en) voor: {x}|Faltam {n} artigo(s) para: {x}|بقي {n} قطعة للحصول على: {x}
-🎁 {x} débloqué|🎁 {x} unlocked|🎁 {x} desbloqueado|🎁 {x} freigeschaltet|🎁 {x} sbloccato|🎁 {x} vrijgespeeld|🎁 {x} desbloqueado|🎁 حصلت على {x}
+{x} débloqué|{x} unlocked|{x} desbloqueado|{x} freigeschaltet|{x} sbloccato|{x} vrijgespeeld|{x} desbloqueado|حصلت على {x}
 Chaussettes offertes|Free socks|Calcetines gratis|Gratis-Socken|Calze in omaggio|Gratis sokken|Meias grátis|جوارب مجانية
 Taille|Size|Talla|Größe|Taglia|Maat|Tamanho|المقاس
 Taille {x}|Size {x}|Talla {x}|Größe {x}|Taglia {x}|Maat {x}|Tamanho {x}|المقاس {x}
@@ -677,7 +677,7 @@ const RX=[
 [/^(\d+) produits?$/,m=>tf('{n} produits',{n:m[1]})],
 [/^Collection (.+)$/,m=>tf('Collection {x}',{x:trad(m[1])})],
 [/^Plus que (\d+) article\(s\) pour : (.+)$/,m=>tf('Plus que {n} article(s) pour : {x}',{n:m[1],x:trad(m[2])})],
-[/^🎁 (.+) débloqué$/,m=>tf('🎁 {x} débloqué',{x:trad(m[1])})],
+[/^(.+) débloqué$/,m=>tf('{x} débloqué',{x:trad(m[1])})],
 [/^Taille ([\w./-]+)$/,m=>tf('Taille {x}',{x:m[1]})],
 [/^Remise (\d+) %$/,m=>tf('Remise {n} %',{n:m[1]})],
 [/^Commandes \((\d+)\)$/,m=>tf('Commandes ({n})',{n:m[1]})],
@@ -705,12 +705,12 @@ function openLang(){const s=$('#side');s.className='menu on';s.innerHTML=`<butto
 function setLang(l){LANG=l;set('lang',l);applyDir();$('#side').classList.remove('on');$('#pop').hidden=true;render()}
 
 /* ===== Données ajoutées ===== */
-const FIN='2026-12-31T23:59',EMO=['🚚','🔒','💬','✅'];
-function compl(){D.general.coupure??='';D.panier.finOffre??=FIN;D.panier.titrePopup??='Offre de Noël 🎄';D.avisProduits??=[];D.produits.forEach(p=>p.stock??='')}
-DEF.general.coupure='';DEF.panier.finOffre=FIN;DEF.panier.titrePopup='Offre de Noël 🎄';DEF.avisProduits=[];DEF.produits.forEach(p=>p.stock='');
+const FIN='2026-12-31T23:59',EMO=['','','',''];
+function compl(){D.general.coupure??='';D.panier.finOffre??=FIN;D.panier.titrePopup??='Offre de Noël';D.avisProduits??=[];D.produits.forEach(p=>p.stock??='')}
+DEF.general.coupure='';DEF.panier.finOffre=FIN;DEF.panier.titrePopup='Offre de Noël';DEF.avisProduits=[];DEF.produits.forEach(p=>p.stock='');
 NEW.produits.stock='';NEW.avisProduits={auteur:'',produit:'',note:5,texte:'',image:''};
 Object.assign(L,{stock:'Stock réel (vide = non affiché, 0 = épuisé)',coupure:'Expédié le jour même si commandé avant (heure, ex : 14, lundi au vendredi)',titrePopup:'Titre du pop-up',avisProduits:'Avis produits',produit:'Produit',note:'Note sur 5'});
-TABS.splice(2,0,['avisProduits','⭐ Avis produits','avisProduits']);
+TABS.splice(2,0,['avisProduits','Avis produits','avisProduits']);
 const field1=field;
 field=function(v,p,k,flat){
 if(k=='produit')return `<label>Produit<select data-p="${p}"><option value="">— Choisir —</option>${D.produits.map(x=>`<option ${x.nom==v?'selected':''}>${e(x.nom)}</option>`).join('')}</select></label>`;
@@ -734,18 +734,18 @@ const tailles=(x.tailles||'').split(',').map(v=>v.trim()).filter(Boolean),imgs=[
 const desc=x.description&&x.description!='Décrivez votre produit ici.'?x.description:'';
 const texte=n=>{const c=D.pages.find(q=>slug(q.nom)==n)?.contenu;return c&&c!='Texte à compléter.'?c:''};
 const acc=(t,c)=>c?`<details><summary>${t}</summary><p style="white-space:pre-line">${e(c)}</p></details>`:'';
-const urg=(fini?`<p class="rouge">😢 ${tf('Épuisé')}</p>`:stk===null?'':stk<=5?`<p class="rouge">⚡ ${tf('Plus que {n} en stock !',{n:stk})}</p>`:`<p class="vert">✅ ${tf('En stock, prêt à partir')}</p>`)+(!fini&&dep?`<p data-depart>📦 ${dep}</p>`:'');
-const offre=(codeActif()?`<b>🎁 ${tf('-{n} % en plus avec le code',{n:+g.remisePourcent})}</b><div class="code"><span>${e(g.code)}</span><button data-act="copy">${tf('Copier')}</button></div>${g.finOffre?`<div class="cd">⏳ ${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}`:'')+(g.cadeau&&g.articlesPourCadeau>0?`<div>🧦 ${tf('{x} dès {n} articles',{x:e(trad(g.cadeau)),n:+g.articlesPourCadeau})}</div>`:'');
-return `<section class="fiche"><div class="grid pd"><div><div class="photos"><div class="badges">${pct?`<span class="bdg hot">🔥 -${pct}%</span>`:''}${x.bestseller?`<span class="bdg top">⭐ ${tf('Best-seller')}</span>`:''}</div><div class="gal2">${imgs.length?imgs.map(v=>pic(v,x.nom)).join(''):pic('',x.nom)}</div></div>${imgs.length>1?`<div class="dots">${imgs.map((v,k)=>`<button data-img="${k}" class="${k?'':'on'}" aria-label="Photo ${k+1}">${isV(v)?'▶':media(v)}</button>`).join('')}</div>`:''}</div>
+const urg=(fini?`<p class="rouge">${tf('Épuisé')}</p>`:stk===null?'':stk<=5?`<p class="rouge">${tf('Plus que {n} en stock !',{n:stk})}</p>`:`<p class="vert">${tf('En stock, prêt à partir')}</p>`)+(!fini&&dep?`<p data-depart>${dep}</p>`:'');
+const offre=(codeActif()?`<b>${tf('-{n} % en plus avec le code',{n:+g.remisePourcent})}</b><div class="code"><span>${e(g.code)}</span><button data-act="copy">${tf('Copier')}</button></div>${g.finOffre?`<div class="cd">${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}`:'')+(g.cadeau&&g.articlesPourCadeau>0?`<div class="lot">${tf('{x} dès {n} articles',{x:e(trad(g.cadeau)),n:+g.articlesPourCadeau})}</div>`:'');
+return `<section class="fiche"><div class="grid pd"><div><div class="photos"><div class="badges">${pct?`<span class="bdg hot">-${pct}%</span>`:''}${x.bestseller?`<span class="bdg top">${tf('Best-seller')}</span>`:''}</div><div class="gal2">${imgs.length?imgs.map(v=>pic(v,x.nom)).join(''):pic('',x.nom)}</div></div>${imgs.length>1?`<div class="dots">${imgs.map((v,k)=>`<button data-img="${k}" class="${k?'':'on'}" aria-label="Photo ${k+1}">${isV(v)?'▶':media(v)}</button>`).join('')}</div>`:''}</div>
 <div><small class="marque">${e(x.marque)}</small><h1>${e(x.nom)}</h1><a class="noteg" data-scroll="avis-produit">${av.length?`<span class="etoiles">${etoiles(moy)}</span> <b>${un(moy)}/5</b> · ${tf('{n} avis',{n:av.length})}`:`✍️ ${tf('Sois le premier à donner ton avis')}`}</a>
-<div class="prix"><b>${eur(x.prix)}</b>${pct?`<s>${eur(x.ancien)}</s><span class="bdg hot">-${pct}%</span>`:''}</div>${pct?`<p class="eco">💰 ${tf('Tu économises {n}',{n:eur(x.ancien-x.prix)})}</p>`:''}
+<div class="prix"><b>${eur(x.prix)}</b>${pct?`<s>${eur(x.ancien)}</s><span class="bdg hot">-${pct}%</span>`:''}</div>${pct?`<p class="eco">${tf('Tu économises {n}',{n:eur(x.ancien-x.prix)})}</p>`:''}
 <div class="urg">${urg}</div>${offre&&!fini?`<div class="offre">${offre}</div>`:''}
-${tailles.length?`<h4>📏 ${tf('Taille')}</h4><input type="hidden" id="size"><div class="tailles">${tailles.map(v=>`<button class="line sz" data-size="${e(v)}">${e(v)}</button>`).join('')}</div>`:''}
-${fini?`<button class="cta off" disabled>${tf('Épuisé')}</button>`:`<button class="cta" data-add="${i}">🛒 ${tf('Ajouter au panier')} · ${eur(x.prix)}</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">💬 ${tf(fini?'Demander le retour en stock':'Commander sur WhatsApp')}</button>`:''}
+${tailles.length?`<h4>${tf('Taille')}</h4><input type="hidden" id="size"><div class="tailles">${tailles.map(v=>`<button class="line sz" data-size="${e(v)}">${e(v)}</button>`).join('')}</div>`:''}
+${fini?`<button class="cta off" disabled>${tf('Épuisé')}</button>`:`<button class="cta" data-add="${i}">${tf('Ajouter au panier')} · ${eur(x.prix)}</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">${tf(fini?'Demander le retour en stock':'Commander sur WhatsApp')}</button>`:''}
 <div class="gar">${D.bandeau.slice(0,4).map((v,k)=>`<div><i>${EMO[k]}</i>${e(v)}</div>`).join('')}</div>
-${acc('📝 '+tf('Description'),desc)}${acc('🚚 '+tf('Livraison'),texte('livraison'))}${acc('↩️ '+tf('Retours'),texte('remboursement'))}</div></div></section>
-<section id="avis-produit"><h2>⭐ ${tf('Avis clients')}</h2>${av.map(a=>`<div class="avc"><span class="etoiles">${etoiles(noteDe(a))}</span><p>${e(a.texte)}</p>${a.image?pic(a.image,''):''}<b>${e(a.auteur)}</b></div>`).join('')}<p class="center"><small>${tf(av.length?'Avis reçus de nos clients et publiés par la boutique.':'Pas encore d’avis sur ce produit.')}</small></p>${D.general.whatsapp?`<details class="donner"><summary>✍️ ${tf('Donner mon avis')}</summary><div class="pick">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="on" aria-label="${n}/5">★</button>`).join('')}</div>${inp('av-nom',tf('Ton prénom'))}<textarea id="av-txt" rows="3" placeholder="${tf('Ton avis')}"></textarea><button class="cta wab" data-avis="${i}">${tf('Envoyer par WhatsApp')}</button><p id="av-err" role="alert"></p></details>`:''}</section>
-${fini?'':`<div class="buybar"><div><small>${e(x.nom)}</small><b>${eur(x.prix)}</b></div><button data-add="${i}">🛒 ${tf('Ajouter au panier')}</button></div>`}`+wrap('Vous aimerez aussi',row(D.produits.filter(y=>y!=x&&y.categorie==x.categorie).map(card).join('')))};
+${acc(''+tf('Description'),desc)}${acc(''+tf('Livraison'),texte('livraison'))}${acc('↩️ '+tf('Retours'),texte('remboursement'))}</div></div></section>
+<section id="avis-produit"><h2>${tf('Avis clients')}</h2>${av.map(a=>`<div class="avc"><span class="etoiles">${etoiles(noteDe(a))}</span><p>${e(a.texte)}</p>${a.image?pic(a.image,''):''}<b>${e(a.auteur)}</b></div>`).join('')}<p class="center"><small>${tf(av.length?'Avis reçus de nos clients et publiés par la boutique.':'Pas encore d’avis sur ce produit.')}</small></p>${D.general.whatsapp?`<details class="donner"><summary>✍️ ${tf('Donner mon avis')}</summary><div class="pick">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="on" aria-label="${n}/5">★</button>`).join('')}</div>${inp('av-nom',tf('Ton prénom'))}<textarea id="av-txt" rows="3" placeholder="${tf('Ton avis')}"></textarea><button class="cta wab" data-avis="${i}">${tf('Envoyer par WhatsApp')}</button><p id="av-err" role="alert"></p></details>`:''}</section>
+${fini?'':`<div class="buybar"><div><small>${e(x.nom)}</small><b>${eur(x.prix)}</b></div><button data-add="${i}">${tf('Ajouter au panier')}</button></div>`}`+wrap('Vous aimerez aussi',row(D.produits.filter(y=>y!=x&&y.categorie==x.categorie).map(card).join('')))};
 
 /* ===== Ajustement automatique des photos ===== */
 const BORD=new Map();
@@ -775,9 +775,9 @@ let obsBar;
 function deco(){
 const lb=$('#head .lang');if(lb)lb.textContent=LANGS.find(l=>l[0]==LANG)[1]+' ⌄';
 const tk=$('.tick div');if(tk)tk.textContent=(D.bandeau.map((x,i)=>EMO[i%4]+' '+trad(x)).join('  •  ')+'  •  ').repeat(6);
-$$('.promo').forEach(n=>n.textContent='🔥 '+tf('Promo'));
+$$('.promo').forEach(n=>n.textContent=''+tf('Promo'));
 $$('a.card[href^="#produit-"]').forEach(c=>{const p=D.produits[c.hash.slice(9)];if(!p)return;const s=stockDe(p),av=avisDe(p.nom);
-if(s!==null&&s<=5)c.querySelector('h3').insertAdjacentHTML('beforebegin',`<span class="stk">${s?'⚡ '+tf('Plus que {n} en stock !',{n:s}):'😢 '+tf('Épuisé')}</span>`);
+if(s!==null&&s<=5)c.querySelector('h3').insertAdjacentHTML('beforebegin',`<span class="stk">${s?''+tf('Plus que {n} en stock !',{n:s}):''+tf('Épuisé')}</span>`);
 if(av.length)c.insertAdjacentHTML('beforeend',`<p class="note"><b>★ ${un(moyenne(av))}</b> (${av.length})</p>`)});
 if(D.textes.preuve=='Votre note clients'){const all=(D.avisProduits||[]).filter(avisOk),h=`<span class="st">★</span> <b>${un(moyenne(all))}/5</b> · ${tf('{n} avis',{n:all.length})}`;
 $$('.proof,#avis>p').forEach(n=>all.length?n.innerHTML=h:n.remove())}
@@ -787,7 +787,7 @@ const bar=$('.buybar'),cta=$('.fiche .cta');if(bar&&cta){obsBar=new Intersection
 const gl=$('.gal2');if(gl)gl.onscroll=()=>{const k=Math.round(gl.scrollLeft/gl.clientWidth);$$('.dots button').forEach((b,j)=>b.classList.toggle('on',j==k))}}
 const draw1=draw;
 draw=function(){compl();draw1();deco();requestAnimationFrame(ajusterTout)};
-setInterval(()=>{const n=$('[data-depart]');if(n){const d=depart();n.textContent=d?'📦 '+d:'';n.hidden=!d}},30000);
+setInterval(()=>{const n=$('[data-depart]');if(n){const d=depart();n.textContent=d?''+d:'';n.hidden=!d}},30000);
 
 /* ===== Actions ===== */
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-add],[data-wa]');if(!b)return;b.dataset.h??=b.innerHTML;const z=$('#size');if(z&&!z.value)$('.tailles')?.scrollIntoView({block:'center',behavior:'smooth'})},true);
@@ -808,7 +808,7 @@ function popup(){
 if(!D.sections.popup||!codeActif()||/^#(admin|commande|merci)/.test(location.hash))return;
 try{if(sessionStorage.getItem('popVu'))return;sessionStorage.setItem('popVu','1')}catch{}
 const g=D.panier,p=$('#pop');
-p.innerHTML=`<div class="solde center" role="dialog" aria-modal="true"><button class="ico" data-act="nopop" aria-label="Fermer" style="position:absolute;top:8px;right:12px;color:#FFFFFF">✕</button><div class="top"><div class="emo">🎄 🎁 🎅</div><b class="titre">${e(g.titrePopup)}</b><div class="pct">-${+g.remisePourcent}%</div><b>${tf('sur tout le site')}</b></div><div class="bas">${gal('popup')}${g.finOffre?`<div class="cd">⏳ ${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}<div class="code"><span>${e(g.code)}</span><button data-act="copy">${tf('Copier le code')}</button></div><a class="cta btn" href="#c-tout" data-profite>🛍️ ${tf('J’en profite')}</a><a class="non" data-act="nopop">${tf('Non merci')}</a></div></div>`;
+p.innerHTML=`<div class="solde center" role="dialog" aria-modal="true"><button class="ico" data-act="nopop" aria-label="Fermer" style="position:absolute;top:8px;right:12px;color:#FFFFFF">✕</button><div class="top"><div class="emo"></div><b class="titre">${e(g.titrePopup)}</b><div class="pct">-${+g.remisePourcent}%</div><b>${tf('sur tout le site')}</b></div><div class="bas">${gal('popup')}${g.finOffre?`<div class="cd">${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}<div class="code"><span>${e(g.code)}</span><button data-act="copy">${tf('Copier le code')}</button></div><a class="cta btn" href="#c-tout" data-profite>${tf('J’en profite')}</a><a class="non" data-act="nopop">${tf('Non merci')}</a></div></div>`;
 p.hidden=false;tick()}
 
 compl();applyDir();
@@ -888,7 +888,7 @@ reseaux:{instagram:'https://instagram.com/',tiktok:'https://tiktok.com/',snapcha
 D.pied||=structuredClone(DEF.pied);
 NEW['pied.colonnes']={nom:'Nouvelle colonne',liens:'Accueil | #accueil'};
 Object.assign(L,{pied:'Pied de page',colonnes:'Colonnes de liens',reseaux:'Réseaux sociaux (colle ton lien, vide = masqué)',adresse:'Adresse',email:'Email',telephone:'Téléphone',horaires:'Horaires',instagram:'Instagram',snapchat:'Snapchat',facebook:'Facebook',youtube:'YouTube',x:'X (Twitter)'});
-TABS.splice(1,0,['pied','🦶 Pied de page','pied']);
+TABS.splice(1,0,['pied','Pied de page','pied']);
 const field2=field;
 field=function(v,p,k,flat){return k=='liens'?`<label>Liens (un par ligne : Texte | adresse)<textarea rows="5" data-p="${p}">${e(v)}</textarea></label>`:field2(v,p,k,flat)};
 const RS={instagram:'instagram',tiktok:'tiktok',snapchat:'snapchat',facebook:'facebook-f',youtube:'youtube',x:'x-twitter'};
@@ -936,12 +936,12 @@ TRAD['Cet article débloque : {x}']=['This item unlocks: {x}','Este artículo de
 let kdoAvant=0,vu='';
 function etatCadeau(){const g=D.panier,euro=+g.montantCadeau>0,but=euro?+g.montantCadeau:+g.articlesPourCadeau;if(!g.cadeau||!(but>0))return null;const v=euro?sum():cart.length;return{euro,but,v,p:Math.min(100,v/but*100)}}
 function barre(prix){const c=etatCadeau();if(!c)return '';const plus=prix==null?0:c.euro?prix:1,reste=c.but-c.v,x=e(trad(D.panier.cadeau));
-const t=reste<=0?tf('🎁 {x} débloqué',{x}):plus&&plus>=reste?tf('Cet article débloque : {x}',{x}):c.euro?tf('Plus que {n} pour : {x}',{n:eur(reste),x}):tf('Plus que {n} article(s) pour : {x}',{n:reste,x});
-return `<div class="kdo${reste<=0?' ok':''}"><b>${t}</b><div class="jauge"><i class="sim" style="width:${Math.min(100,(c.v+plus)/c.but*100)}%"></i><i class="plein" style="--de:${kdoAvant}%;width:${c.p}%"></i><span>🎁</span></div></div>`}
+const t=reste<=0?tf('{x} débloqué',{x}):plus&&plus>=reste?tf('Cet article débloque : {x}',{x}):c.euro?tf('Plus que {n} pour : {x}',{n:eur(reste),x}):tf('Plus que {n} article(s) pour : {x}',{n:reste,x});
+return `<div class="kdo${reste<=0?' ok':''}"><b>${t}</b><div class="jauge"><i class="sim" style="width:${Math.min(100,(c.v+plus)/c.but*100)}%"></i><i class="plein" style="--de:${kdoAvant}%;width:${c.p}%"></i><span></span></div></div>`}
 const panier0=cartHTML;
 cartHTML=function(){const h=panier0();return cart.length?h.replace(/^<p>.*?<\/progress>/,()=>barre()):h};
 const prod1=product;
-product=function(i){const x=D.produits[i],h=prod1(i);return x?h.replace(/<div>🧦 [^<]*<\/div>/,'').replace('<button class="cta" data-add',m=>barre(x.prix)+m):h};
+product=function(i){const x=D.produits[i],h=prod1(i);return x?h.replace(/<div class="lot">[^<]*<\/div>/,'').replace('<button class="cta" data-add',m=>barre(x.prix)+m):h};
 const draw3=draw;
 draw=function(){draw3();const f=$('.fiche');if(f&&location.hash!=vu)f.classList.add('neuf');vu=location.hash};
 /* Photo qui s’envole vers le panier */
@@ -1202,10 +1202,10 @@ const autres=ici=>`<div class="liens">${D.pages.filter(g=>g!=ici).map(g=>`<a hre
 const sugg=()=>`<section class="reco"><h2>${e(D.titres.meilleures)}</h2>${row(D.produits.filter(p=>p.bestseller).slice(0,8).map(card).join(''))}</section>`;
 const mailBoutique=()=>val('email');
 function contacts(){const t=[];
-if(D.general.whatsapp)t.push(`<a href="${e(waLink('Bonjour'))}" target="_blank" rel="noopener"><i>💬</i>WhatsApp</a>`);
+if(D.general.whatsapp)t.push(`<a href="${e(waLink('Bonjour'))}" target="_blank" rel="noopener">WhatsApp</a>`);
 if(val('email'))t.push(`<a href="mailto:${e(val('email'))}"><i>✉️</i>${e(val('email'))}</a>`);
-if(val('telephone'))t.push(`<a href="tel:${e(val('telephone'))}"><i>📞</i>${e(val('telephone'))}</a>`);
-if(D.pied?.horaires)t.push(`<span><i>🕒</i>${e(D.pied.horaires)}</span>`);
+if(val('telephone'))t.push(`<a href="tel:${e(val('telephone'))}">${e(val('telephone'))}</a>`);
+if(D.pied?.horaires)t.push(`<span>${e(D.pied.horaires)}</span>`);
 return t.length?`<div class="tuiles">${t.join('')}</div>`:''}
 
 const page1=page;
@@ -1249,9 +1249,9 @@ Object.entries({
 barre=function(prix){const c=etatCadeau();if(!c)return '';
 const plus=prix==null?0:c.euro?prix:1,ok=c.v>=c.but,x=e(trad(D.panier.cadeau)),f=n=>c.euro?eur(n):n;
 const apres=Math.min(100,(c.v+plus)/c.but*100),reste=Math.round((c.but-c.v-plus)*100)/100;
-const t=ok?tf('🎁 {x} débloqué',{x}):plus?(reste<=0?tf('Cet article débloque : {x}',{x}):c.euro?tf('Avec cet article, plus que {n} pour : {x}',{n:eur(reste),x}):reste?tf('Plus que {n} article(s) pour : {x}',{n:reste,x}):''):c.euro?tf('Plus que {n} pour : {x}',{n:eur(c.but-c.v),x}):tf('Plus que {n} article(s) pour : {x}',{n:c.but-c.v,x});
+const t=ok?tf('{x} débloqué',{x}):plus?(reste<=0?tf('Cet article débloque : {x}',{x}):c.euro?tf('Avec cet article, plus que {n} pour : {x}',{n:eur(reste),x}):reste?tf('Plus que {n} article(s) pour : {x}',{n:reste,x}):''):c.euro?tf('Plus que {n} pour : {x}',{n:eur(c.but-c.v),x}):tf('Plus que {n} article(s) pour : {x}',{n:c.but-c.v,x});
 const img=ok&&choixKdo()?.image||D.panier.offert?.image,de=Math.min(kdoAvant,c.p);
-return `<div class="gift${ok?' ok':''}"><div class="g-top"><span class="g-ico">${img?media(img):'🎁'}</span><span class="g-txt"><b>${t}</b><small>${tf('Dans ton panier : {a} sur {b}',{a:f(c.v),b:f(c.but)})}</small></span><span class="g-pct">${Math.floor(prix==null?c.p:apres)}%</span></div><div class="g-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(c.p)}">${plus&&!ok?`<i class="g-sim" style="--w:${apres}%;--de:${c.p}%"></i>`:''}<i class="g-fill" style="--w:${c.p}%;--de:${de}%"></i></div><div class="g-ech"><span>${f(0)}</span><span>🎁 ${f(c.but)}</span></div></div>`};
+return `<div class="gift${ok?' ok':''}"><div class="g-top"><span class="g-ico">${img?media(img):''}</span><span class="g-txt"><b>${t}</b><small>${tf('Dans ton panier : {a} sur {b}',{a:f(c.v),b:f(c.but)})}</small></span><span class="g-pct">${Math.floor(prix==null?c.p:apres)}%</span></div><div class="g-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(c.p)}">${plus&&!ok?`<i class="g-sim" style="--w:${apres}%;--de:${c.p}%"></i>`:''}<i class="g-fill" style="--w:${c.p}%;--de:${de}%"></i></div><div class="g-ech"><span>${f(0)}</span><span>${f(c.but)}</span></div></div>`};
 const panier1=cartHTML;cartHTML=function(){const h=panier1();return cart.length?h:barre()+h};
 
 function confettis(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -1269,24 +1269,24 @@ const tailles=(x.tailles||'').split(',').map(v=>v.trim()).filter(Boolean),imgs=[
 const photos=[...new Set((D.avisProduits||[]).filter(a=>a.produit==x.nom).map(a=>a.image).filter(Boolean))];
 const acc=(ico,titre,corps,extra='')=>corps?`<details class="ac" name="fa" ${extra}><summary><span>${ico}</span>${titre}</summary><div>${corps}</div></details>`:'';
 const lire=p=>`<p><a class="lire" href="#p-${p}">${tf('Tout lire')}</a></p>`;
-const chips=(fini?`<span class="rouge">😢 ${tf('Épuisé')}</span>`:stk===null?'':stk<=5?`<span class="rouge">⚡ ${tf('Plus que {n} en stock !',{n:stk})}</span>`:`<span class="vert">✅ ${tf('En stock, prêt à partir')}</span>`)+(!fini&&dep?`<span data-depart>📦 ${dep}</span>`:'');
+const chips=(fini?`<span class="rouge">${tf('Épuisé')}</span>`:stk===null?'':stk<=5?`<span class="rouge">${tf('Plus que {n} en stock !',{n:stk})}</span>`:`<span class="vert">${tf('En stock, prêt à partir')}</span>`)+(!fini&&dep?`<span data-depart>${dep}</span>`:'');
 return `<section class="fiche v2"><div class="pd">
-<div><div class="photos"><div class="badges">${pct?`<span class="bdg hot">🔥 -${pct}%</span>`:''}${x.bestseller?`<span class="bdg top">⭐ ${tf('Best-seller')}</span>`:''}</div><div class="gal2">${imgs.length?imgs.map(v=>pic(v,x.nom)).join(''):pic('',x.nom)}</div>${imgs.length>1?`<div class="dots">${imgs.map((v,k)=>`<button data-img="${k}" class="${k?'':'on'}" aria-label="Photo ${k+1}">${isV(v)?'▶':media(v)}</button>`).join('')}</div>`:''}</div></div>
+<div><div class="photos"><div class="badges">${pct?`<span class="bdg hot">-${pct}%</span>`:''}${x.bestseller?`<span class="bdg top">${tf('Best-seller')}</span>`:''}</div><div class="gal2">${imgs.length?imgs.map(v=>pic(v,x.nom)).join(''):pic('',x.nom)}</div>${imgs.length>1?`<div class="dots">${imgs.map((v,k)=>`<button data-img="${k}" class="${k?'':'on'}" aria-label="Photo ${k+1}">${isV(v)?'▶':media(v)}</button>`).join('')}</div>`:''}</div></div>
 <div>
 <div class="tete"><div><small class="marque">${e(x.marque)}</small><h1>${e(x.nom)}</h1><a class="noteg" data-scroll="avis-produit" ${av.length?'':'hidden'}>${av.length?`<span class="etoiles">${etoiles(moy)}</span> <b>${un(moy)}/5</b> · ${tf('{n} avis',{n:av.length})}`:`✍️ ${tf('Sois le premier à donner ton avis')}`}</a></div><div class="prix"><b>${eur(x.prix)}</b>${pct?`<s>${eur(x.ancien)}</s>`:''}</div></div>
 <div class="puce-l">${chips}</div>
-${codeActif()&&!fini?`<div class="tk"><div>🎁 <b>${tf('-{n} % en plus avec le code',{n:+g.remisePourcent})}</b>${g.finOffre?`<div class="cd">⏳ ${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}</div><button data-act="copy">${e(g.code)} ⧉</button></div>`:''}
-${tailles.length?`<div class="th2"><h4>${tf('Taille')}</h4><button data-guide>📏 ${tf('Guide des tailles')}</button></div><input type="hidden" id="size"><div class="tailles">${tailles.map(v=>`<button class="line sz" data-size="${e(v)}">${e(v)}</button>`).join('')}</div>`:''}
+${codeActif()&&!fini?`<div class="tk"><div><b>${tf('-{n} % en plus avec le code',{n:+g.remisePourcent})}</b>${g.finOffre?`<div class="cd">${tf('Fin dans')} <span data-end="${e(g.finOffre)}"></span></div>`:''}</div><button data-act="copy">${e(g.code)} ⧉</button></div>`:''}
+${tailles.length?`<div class="th2"><h4>${tf('Taille')}</h4><button data-guide>${tf('Guide des tailles')}</button></div><input type="hidden" id="size"><div class="tailles">${tailles.map(v=>`<button class="line sz" data-size="${e(v)}">${e(v)}</button>`).join('')}</div>`:''}
 ${fini?'':barre(x.prix)}
-<div class="achat">${fini?`<button class="cta off" disabled>${tf('Épuisé')}</button>`:`<button class="cta" data-add="${i}">🛒 ${tf('Ajouter au panier')}</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">💬 ${fini?tf('Demander le retour en stock'):'WhatsApp'}</button>`:''}</div>
-<div class="pile">${acc('ℹ️',tf('Informations'),'<dl class="info-p">'+[['Marque',x.marque],['Catégorie',x.categorie],['Couleur',x.coloris],['Matière',x.matiere],['Tailles',tailles.length>1?tailles[0]+' à '+tailles.at(-1):tailles[0]],['Disponibilité',fini?'Épuisé':stk===null?'':'En stock'],['Livraison',val('delai_livraison')],['Retours',val('retour_jours')?val('retour_jours')+' jours':'']].filter(r=>r[1]).map(r=>`<div><dt>${tf(r[0])}</dt><dd>${e(r[1])}</dd></div>`).join('')+'</dl>','open data-o')}${acc('📝',tf('Description'),x.description?`<p style="white-space:pre-line">${e(x.description)}</p>`:'')}${tailles.length?acc('📏',tf('Guide des tailles'),mise(x.categorie=='Chaussures'?T.guide_chaussures:T.guide_vetements),'id="guide"'):''}${acc('🚚',tf('Livraison'),mise(T.fiche_livraison)+lire('livraison'))}${acc('↩️',tf('Retours'),mise(T.fiche_retours)+lire('remboursement'))}</div>
+<div class="achat">${fini?`<button class="cta off" disabled>${tf('Épuisé')}</button>`:`<button class="cta" data-add="${i}">${tf('Ajouter au panier')}</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">${fini?tf('Demander le retour en stock'):'WhatsApp'}</button>`:''}</div>
+<div class="pile">${acc('ℹ️',tf('Informations'),'<dl class="info-p">'+[['Marque',x.marque],['Catégorie',x.categorie],['Couleur',x.coloris],['Matière',x.matiere],['Tailles',tailles.length>1?tailles[0]+' à '+tailles.at(-1):tailles[0]],['Disponibilité',fini?'Épuisé':stk===null?'':'En stock'],['Livraison',val('delai_livraison')],['Retours',val('retour_jours')?val('retour_jours')+' jours':'']].filter(r=>r[1]).map(r=>`<div><dt>${tf(r[0])}</dt><dd>${e(r[1])}</dd></div>`).join('')+'</dl>','open data-o')}${acc('',tf('Description'),x.description?`<p style="white-space:pre-line">${e(x.description)}</p>`:'')}${tailles.length?acc('',tf('Guide des tailles'),mise(x.categorie=='Chaussures'?T.guide_chaussures:T.guide_vetements),'id="guide"'):''}${acc('',tf('Livraison'),mise(T.fiche_livraison)+lire('livraison'))}${acc('↩️',tf('Retours'),mise(T.fiche_retours)+lire('remboursement'))}</div>
 </div></div></section>
-${av.length||photos.length||D.general.whatsapp?`<details class="ac reveal${av.length?'':' vide'}" id="avis-produit" ${av.length||photos.length?'open data-o':''}><summary><span>${av.length?'⭐':'✍️'}</span>${av.length?tf('Avis sur ce produit')+' <b>'+un(moy)+'/5 · '+av.length+'</b>':tf('Donner mon avis')}</summary><div>
+${av.length||photos.length||D.general.whatsapp?`<details class="ac reveal${av.length?'':' vide'}" id="avis-produit" ${av.length||photos.length?'open data-o':''}><summary><span>${av.length?'':'✍️'}</span>${av.length?tf('Avis sur ce produit')+' <b>'+un(moy)+'/5 · '+av.length+'</b>':tf('Donner mon avis')}</summary><div>
 ${photos.length?`<div class="ph"><div class="phs">${photos.map(v=>`<div class="pic">${media(v)}</div>`).join('')}</div></div>`:''}
 ${av.length?`<div class="avr">${av.map(a=>`<div><span class="etoiles">${etoiles(noteDe(a))}</span><p>${e(a.texte)}</p><b>${e(a.auteur)}</b></div>`).join('')}</div><small>${tf('Avis reçus de nos clients et publiés par la boutique.')}</small>`:''}
 ${D.general.whatsapp?`<details class="donner" ${av.length?'':'open data-o'}><summary>✍️ ${tf('Donner mon avis')}</summary><div class="pick">${[1,2,3,4,5].map(n=>`<button data-star="${n}" class="on" aria-label="${n}/5">★</button>`).join('')}</div>${inp('av-nom',tf('Ton prénom'))}<textarea id="av-txt" rows="3" placeholder="${tf('Ton avis')}"></textarea><button class="cta wab" data-avis="${i}">${tf('Envoyer par WhatsApp')}</button><p id="av-err" role="alert"></p></details>`:''}
 </div></details>`:''}
-${fini?'':`<div class="buybar">${c?`<i class="bl${c.p>=100?' ok':''}" style="width:${c.p}%"></i>`:''}<div><small>${e(x.nom)}</small><b>${eur(x.prix)}</b></div><button data-add="${i}">🛒 ${tf('Ajouter au panier')}</button></div>`}
+${fini?'':`<div class="buybar">${c?`<i class="bl${c.p>=100?' ok':''}" style="width:${c.p}%"></i>`:''}<div><small>${e(x.nom)}</small><b>${eur(x.prix)}</b></div><button data-add="${i}">${tf('Ajouter au panier')}</button></div>`}
 <section class="reco reveal"><h2>${tf('Vous aimerez aussi')}</h2>${row(D.produits.filter(y=>y!=x&&y.categorie==x.categorie).map(card).join(''))}</section>`};
 
 document.addEventListener('click',ev=>{
@@ -1297,7 +1297,7 @@ if(ev.target.closest('[data-scroll="avis-produit"]')){const a=$('#avis-produit')
 Object.assign(L,{infos:'Ces infos remplissent automatiquement tes pages',societe:'Nom de l’entreprise (ou ton nom et prénom)',forme:'Statut (auto-entrepreneur, SAS… avec capital si société)',siret:'SIRET (et RCS si inscrit)',tva:'N° de TVA, ou « TVA non applicable, art. 293 B du CGI »',responsable:'Responsable de la publication',hebergeur:'Hébergeur du site (nom, adresse, téléphone)',zone:'Zones livrées',delai_livraison:'Délai de livraison (ex : 3 à 5 jours ouvrés)',frais_livraison:'Frais de livraison',paiement:'Moyens de paiement acceptés',retour_jours:'Jours pour se rétracter (14 minimum)',frais_retour:'Frais de retour',mediateur:'Médiateur de la consommation (nom et site)',
 pagesTxt:'Petits textes des pages',fiche_livraison:'Fiche produit : bloc « Livraison »',fiche_retours:'Fiche produit : bloc « Retours »',guide_chaussures:'Guide des tailles : chaussures',guide_vetements:'Guide des tailles : vêtements',intro_contact:'Page Contact',intro_suivi:'Page Suivre ma commande',intro_retractation:'Page Renoncer au contrat',vide_categorie:'Catégorie sans produit',offert:'Photo de l’article offert',couleurs:'Couleurs au choix pour le client',teinte:'Couleur de la pastille'});
 NEW['panier.couleurs']={nom:'Nouvelle couleur',teinte:'#111111',image:''};
-TABS.splice(1,0,['cadeau','🎁 Article offert','panier.cadeau panier.montantCadeau panier.articlesPourCadeau panier.offert.image panier.couleurs'],['infos','🏢 Mes infos','infos'],['textes','📝 Textes','pagesTxt']);
+TABS.splice(1,0,['cadeau','Article offert','panier.cadeau panier.montantCadeau panier.articlesPourCadeau panier.offert.image panier.couleurs'],['infos','Mes infos','infos'],['textes','Textes','pagesTxt']);
 const field3=field;
 field=function(v,p,k,flat){
 if(k=='teinte')return `<label>${e(L[k])}<input type="color" data-p="${p}" value="${e(v)}"></label>`;
@@ -1305,7 +1305,7 @@ if(/^(fiche_|guide_|intro_|vide_)/.test(k))return `<label>${e(L[k]||k)}<textarea
 const h=field3(v,p,k,flat);return k=='contenu'?h.replace('<textarea ','<textarea rows="14" '):h};
 const admin2=admin;
 admin=function(){const h=admin2();let n='';
-if(atab=='infos'){const m=Object.keys(INFOS).filter(k=>!val(k));n=m.length?`<p>⚠️ Il reste <b>${m.length}</b> info(s) à remplir : ${m.map(k=>e(INFO_L[k])).join(', ')}.</p>`:'<p>✅ Toutes les infos sont remplies.</p>'}
+if(atab=='infos'){const m=Object.keys(INFOS).filter(k=>!val(k));n=m.length?`<p>⚠️ Il reste <b>${m.length}</b> info(s) à remplir : ${m.map(k=>e(INFO_L[k])).join(', ')}.</p>`:'<p>Toutes les infos sont remplies.</p>'}
 if(atab=='faq'||atab=='textes')n='<p>Astuces : « ## Titre » crée un bloc repliable, « - » une puce. {email}, {delai_livraison}, {retour_jours}, {seuil}, {cadeau}… sont remplacés par tes infos.</p>';
 if(atab=='cadeau')n='<p>Montant à atteindre dans le panier. Mets 0 pour compter le nombre d’articles à la place.</p><p>Couleurs : en bas, touche « + Ajouter » pour chaque couleur (nom, pastille et photo si tu veux). Sans couleur, aucun choix n’est demandé au client.</p>';
 return n?h.replace('<div class="box">',()=>'<div class="box">'+n):h};
@@ -1480,14 +1480,14 @@ return `<h4>Autres photos (${v.length})</h4><div class="vig">${v.map((u,i)=>`<di
 NEW.produits.photos=[];
 document.addEventListener('change',async ev=>{const t=ev.target,p=t.dataset.mf;if(!p)return;const[o,k]=at(p);msg='';for(const f of [...t.files]){const id=await store(f);if(id)o[k].push(id)}save();render()});
 /* Admin rangé en 3 familles */
-const GR={'🛍️ Boutique':['produits','avisProduits','marques','collections','menu','panier','cadeau'],
-'🏠 Accueil':['plan','bannieres','bandeau','meilleures','videos','affiche','avis','saisons','histoire','manifeste','membre','newsletter'],
-'⚙️ Réglages':['general','infos','textes','faq','pages','pied']};
-TABS.push(['plan','🗺️ Plan de l’accueil','']);
+const GR={'Boutique':['produits','avisProduits','marques','collections','menu','panier','cadeau'],
+'Accueil':['plan','bannieres','bandeau','meilleures','videos','affiche','avis','saisons','histoire','manifeste','membre','newsletter'],
+'Réglages':['general','infos','textes','faq','pages','pied']};
+TABS.push(['plan','Plan de l’accueil','']);
 atab='plan';
 function navAdm(){
-const connus=Object.values(GR).flat(),g=Object.keys(GR).find(n=>GR[n].includes(atab))||'⚙️ Réglages';
-const cles=[...GR[g],...(g=='⚙️ Réglages'?TABS.map(t=>t[0]).filter(k=>!connus.includes(k)):[])];
+const connus=Object.values(GR).flat(),g=Object.keys(GR).find(n=>GR[n].includes(atab))||'Réglages';
+const cles=[...GR[g],...(g=='Réglages'?TABS.map(t=>t[0]).filter(k=>!connus.includes(k)):[])];
 return `<div class="agr">${Object.keys(GR).map(n=>`<button data-at="${GR[n][0]}" class="${n==g?'':'soft'}">${n}</button>`).join('')}</div><div class="atabs">${cles.map(c=>TABS.find(t=>t[0]==c)).filter(Boolean).map(t=>`<button data-at="${t[0]}" class="${t[0]==atab?'':'soft'}">${t[1]}</button>`).join('')}</div>`}
 const adminP=admin;
 admin=function(){
@@ -1498,10 +1498,10 @@ return `<section class="adm"><h2>Administration</h2><p class="center"><a class="
 const prodP=product;
 product=function(i){
 const h=prodP(i);if(!D.produits[i]||!D.sections.avis)return h;
-const avisAccueil=`<section id="avis" class="reveal center">${title('avis')}<p class="center"><span class="st">★★★★★</span> <b>${e(D.textes.preuve)}</b><br>${e(D.titres.noteAvis??'')}</p><div class="row">${D.avis.map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div></div></div>`).join('')}</div></section>`;return h.replace('<section class="reco',()=>avisAccueil+'<section class="reco')};
+const avisAccueil=`<section id="avis" class="reveal center">${title('avis')}<p class="center"><span class="st">★★★★★</span> <b>${e(D.textes.preuve)}</b><br>${e(D.titres.noteAvis??'')}</p><div class="row">${photosAvis().map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div></div></div>`).join('')}</div></section>`;return h.replace('<section class="reco',()=>avisAccueil+'<section class="reco')};
 /* Bouton zoom */
 const drawP=draw;
-draw=function(){drawP();$$('.marq .pic').forEach(p=>p.insertAdjacentHTML('beforeend','<button class="loupe" aria-label="Agrandir la photo ou la vidéo">🔍</button>'))};
+draw=function(){drawP();$$('.marq .pic').forEach(p=>p.insertAdjacentHTML('beforeend','<button class="loupe" aria-label="Agrandir la photo ou la vidéo">⤢</button>'))};
 render();
 </script>
 <style>
@@ -1603,33 +1603,33 @@ const vids=D.videos.filter(v=>v.video);
 const autres=D.produits.filter(y=>y!=x).sort((a,b)=>(b.categorie==x.categorie)-(a.categorie==x.categorie)).slice(0,4);
 return `<section class="fiche u">
 ${codeActif()?`<div class="u-urg"><span>${e(g.titrePopup)}</span><span>Fin dans <span data-end="${e(g.finOffre)}"></span></span></div>
-<div class="u-code"><div><b>-${+g.remisePourcent} % avec le code</b><br><small>🎁 ${e(val('cadeau'))} dès ${e(val('seuil'))}</small></div><button data-act="copy">${e(g.code)} ⧉</button></div>`:''}
+<div class="u-code"><div><b>-${+g.remisePourcent} % avec le code</b><br><small>${e(val('cadeau'))} dès ${e(val('seuil'))}</small></div><button data-act="copy">${e(g.code)} ⧉</button></div>`:''}
 <div class="u-gal"><div class="gal2">${imgs.length?imgs.map(v=>pic(v,x.nom)).join(''):pic('',x.nom)}</div>${imgs.length>1?`<button data-nav="-1" style="left:6px" aria-label="Précédent">‹</button><button data-nav="1" style="right:6px" aria-label="Suivant">›</button>`:''}</div>
 ${imgs.length>1?`<div class="u-th">${imgs.map((v,k)=>`<button data-img="${k}" aria-label="Photo ${k+1}">${media(v)}</button>`).join('')}</div>`:''}
 <h1>${e(mots.join(' '))} <em>${e(fin)}</em></h1>
 <div class="u-px"><b>${eur(x.prix)}</b>${eco?`<s>${eur(x.ancien)}</s><span>Tu économises ${eur(eco)}</span>`:''}</div>
 ${av.length?`<div>★ <b>${un(moyenne(av))}/5</b> · ${av.length} avis</div>`:''}
 ${x.coloris?`<div>Coloris : <b>${e(x.coloris)}</b></div>`:''}
-${stk>0&&stk<=5?`<div class="u-hot">🔥<div><b>Ça part vite !</b><br><small>Plus que ${stk} en stock</small></div></div>`:''}
-${tailles.length?`<div class="u-lab"><span>Ta ${mot} :</span><button data-guide>📏 Guide des tailles</button></div><div class="tailles"><select id="size"><option value="">Choisis ta ${mot}</option>${tailles.map(v=>`<option>${e(v)}</option>`).join('')}</select></div>`:''}
-<div class="achat">${fini?'<button class="cta off" disabled>Épuisé</button>':`<button class="cta" data-add="${i}">Ajouter au panier 🎁</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">💬 WhatsApp</button>`:''}</div>
-${dep?`<div><b>⏳ ${dep}</b></div>`:''}
-<div class="u-time"><div><i>🛍️</i><b>Commande</b><small>${jour(0)}</small></div><div><i>📦</i><b>Expédition</b><small>${dep?jour(0):'Après préparation'}</small></div><div><i>🏠</i><b>Livraison</b><small>${n?jour(+n[0])+' – '+jour(+n.at(-1)):e(dl||'Selon ton adresse')}</small></div></div>
-${D.textes.notePhoto?`<div class="u-hot">📸<div>${e(D.textes.notePhoto)}</div></div>`:''}
-<div>${acc('📝 Description',x.description?`<p style="white-space:pre-line">${e(x.description)}</p>`:'')}${tailles.length?acc('📏 Guide des tailles',mise(x.categorie=='Chaussures'?D.pagesTxt.guide_chaussures:D.pagesTxt.guide_vetements),'id="guide"'):''}${acc('🚚 Livraison',mise(D.pagesTxt.fiche_livraison))}${acc('↩️ Retours',mise(D.pagesTxt.fiche_retours))}
-${av.length||D.general.whatsapp?acc(av.length?'⭐ Avis sur ce produit':'✍️ Donner mon avis',av.map(a=>`<p><span class="etoiles">${etoiles(noteDe(a))}</span> ${e(a.texte)} <b>${e(a.auteur)}</b></p>`).join('')+(D.general.whatsapp?`<div class="pick">${[1,2,3,4,5].map(k=>`<button data-star="${k}" class="on" aria-label="${k}/5">★</button>`).join('')}</div>${inp('av-nom','Ton prénom')}<textarea id="av-txt" rows="3" placeholder="Ton avis"></textarea><p id="av-err"></p><button data-avis="${i}">Envoyer sur WhatsApp</button>`:''),'id="avis-produit"'):''}</div>
+${stk>0&&stk<=5?`<div class="u-hot"><div><b>Ça part vite !</b><br><small>Plus que ${stk} en stock</small></div></div>`:''}
+${tailles.length?`<div class="u-lab"><span>Ta ${mot} :</span><button data-guide>Guide des tailles</button></div><div class="tailles"><select id="size"><option value="">Choisis ta ${mot}</option>${tailles.map(v=>`<option>${e(v)}</option>`).join('')}</select></div>`:''}
+<div class="achat">${fini?'<button class="cta off" disabled>Épuisé</button>':`<button class="cta" data-add="${i}">Ajouter au panier</button>`}${D.general.whatsapp?`<button class="cta wab" data-wa="${i}">WhatsApp</button>`:''}</div>
+${dep?`<div><b>${dep}</b></div>`:''}
+<div class="u-time"><div><b>Commande</b><small>${jour(0)}</small></div><div><b>Expédition</b><small>${dep?jour(0):'Après préparation'}</small></div><div><b>Livraison</b><small>${n?jour(+n[0])+' – '+jour(+n.at(-1)):e(dl||'Selon ton adresse')}</small></div></div>
+${D.textes.notePhoto?`<div class="u-hot"><div>${e(D.textes.notePhoto)}</div></div>`:''}
+<div>${acc('Description',x.description?`<p style="white-space:pre-line">${e(x.description)}</p>`:'')}${tailles.length?acc('Guide des tailles',mise(x.categorie=='Chaussures'?D.pagesTxt.guide_chaussures:D.pagesTxt.guide_vetements),'id="guide"'):''}${acc('Livraison',mise(D.pagesTxt.fiche_livraison))}${acc('↩️ Retours',mise(D.pagesTxt.fiche_retours))}
+${av.length||D.general.whatsapp?acc(av.length?'Avis sur ce produit':'✍️ Donner mon avis',av.map(a=>`<p><span class="etoiles">${etoiles(noteDe(a))}</span> ${e(a.texte)} <b>${e(a.auteur)}</b></p>`).join('')+(D.general.whatsapp?`<div class="pick">${[1,2,3,4,5].map(k=>`<button data-star="${k}" class="on" aria-label="${k}/5">★</button>`).join('')}</div>${inp('av-nom','Ton prénom')}<textarea id="av-txt" rows="3" placeholder="Ton avis"></textarea><p id="av-err"></p><button data-avis="${i}">Envoyer sur WhatsApp</button>`:''),'id="avis-produit"'):''}</div>
 ${vids.length?`<h2 class="u-t">Vu sur <em>TikTok</em></h2><div class="u-h">${vids.map(v=>`<div>${media(v.video)}</div>`).join('')}</div>`:''}
 </section>
-${D.sections.avis?`<section id="avis" class="reveal center">${title('avis')}<div class="row">${D.avis.map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div></div></div>`).join('')}</div></section>`:''}
+${D.sections.avis?`<section id="avis" class="reveal center">${title('avis')}<div class="row">${photosAvis().map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div></div></div>`).join('')}</div></section>`:''}
 <section class="fiche u">${bande('Vos <em>messages</em>','messages')}${bande('Les commandes <em>du jour</em>','commandes')}
 <h2 class="u-t">Commande en toute <em>confiance</em></h2><div class="u-g">${D.bandeau.slice(0,4).map((v,k)=>`<span><i>${EMO[k]}</i>${e(v)}</span>`).join('')}</div>
 <h2 class="u-t">Tu aimeras <em>aussi</em></h2><div class="u-g">${autres.map(card).join('')}</div></section>
 ${fini?'':`<div class="buybar"><div><small>${e(x.nom)}</small><b>${eur(x.prix)}</b></div><button data-add="${i}">Ajouter au panier</button></div>`}`};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-nav]');if(b){const c=$('.gal2');c.scrollBy({left:c.clientWidth*b.dataset.nav,behavior:'smooth'})}});
 /* Admin : contenu de la page produit */
-TABS.push(['fiche','👟 Page produit','']);GR['🛍️ Boutique'].push('fiche');D.textes.notePhoto??='';
+TABS.push(['fiche','Page produit','']);GR['Boutique'].push('fiche');D.textes.notePhoto??='';
 const adminF=admin;
-admin=function(){if(atab!='fiche')return adminF();return `<section class="adm"><h2>Administration</h2><p class="center"><a class="btn k" href="#accueil">Voir le site</a></p>${navAdm()}<div class="box"><label>Message photo avant envoi (vide = caché)<textarea data-p="textes.notePhoto">${e(D.textes.notePhoto)}</textarea></label><h3>Messages clients</h3>${xtra('messages')}<h3>Commandes du jour</h3>${xtra('commandes')}</div></section>`};
+admin=function(){if(atab!='fiche')return adminF();return `<section class="adm"><h2>Administration</h2><p class="center"><a class="btn k" href="#accueil">Voir le site</a></p>${navAdm()}<div class="box"><label>Message photo avant envoi (vide = caché)<textarea data-p="textes.notePhoto">${e(D.textes.notePhoto)}</textarea></label><h3>Commandes du jour</h3>${xtra('commandes')}</div></section>`};
 render();
 </script>
 <style>.u .tailles{display:block!important;overflow:visible}.u .tailles select{display:block;width:100%!important;max-width:none!important;flex:1 1 100%}</style>
@@ -1657,10 +1657,10 @@ if(X.bandeauFiche)add(q('.u-gal'),'beforebegin',`<div class="u-ban">${e(X.bandea
 if(X.bandeauFiche&&q('.u-code'))q('.u-code').before(q('.u-ban'));
 const v=x.modele?D.produits.filter(y=>y.modele==x.modele&&y.image):[];
 if(v.length>1)add(q('.u-px'),'afterend',`<div>Coloris : <b>${e(x.coloris||x.nom)}</b> · ${v.length} coloris</div><div class="u-th">${v.map(y=>`<a href="#produit-${D.produits.indexOf(y)}">${media(y.image)}</a>`).join('')}</div>`);
-if(x.bestseller)add(q('.u-lab'),'beforebegin',`<div class="u-hot">👟<div><b>Très demandé en ce moment</b><br><small>L’un de nos best-sellers</small></div></div>`);
+if(x.bestseller)add(q('.u-lab'),'beforebegin',`<div class="u-hot"><div><b>Très demandé en ce moment</b><br><small>L’un de nos best-sellers</small></div></div>`);
 add(q('.u .tailles'),'afterend',`<div><small>${e(X.conseilTaille)}</small></div>`);
 const j=val('retour_jours');
-add(q('.achat'),'afterend',`<div class="u-3"><span><i>🚚</i>Livraison suivie</span><span><i>↩️</i>${j?'Retour sous '+e(j)+' jours':'Retours'}</span><span><i>🔒</i>Paiement sécurisé</span></div>`);
+add(q('.achat'),'afterend',`<div class="u-3"><span>Livraison suivie</span><span><i>↩️</i>${j?'Retour sous '+e(j)+' jours':'Retours'}</span><span>Paiement sécurisé</span></div>`);
 t.querySelectorAll('.fiche>h2.u-t').forEach(n=>{if(n.textContent.includes('TikTok')){n.nextElementSibling.remove();n.remove()}});
 q('#avis')?.remove();
 add(q('.fiche.u'),'afterend',bloc('videos')+bloc('avis'));
@@ -1668,7 +1668,7 @@ const conf=[...t.querySelectorAll('h2.u-t')].find(n=>n.textContent.includes('con
 const ph=D.produits.filter(y=>y.image).slice(0,6);
 add(conf,'beforebegin',`${X.stat1||X.stat2?`<div class="u-stat">${[X.stat1,X.stat2].filter(Boolean).map(s=>`<b>${e(s)}</b>`).join('')}</div>`:''}
 <h2 class="u-t">Notre marque. Nos articles. <em>Pour toi.</em></h2>${ph.length?`<div class="u-h">${ph.map(y=>`<a href="#produit-${D.produits.indexOf(y)}">${media(y.image)}<br><b>${e(y.nom)}</b></a>`).join('')}</div>`:''}
-<div class="u-hot">📏<div><b>Trouve ta taille</b></div><button data-goto>Je choisis ma taille</button></div>
+<div class="u-hot"><div><b>Trouve ta taille</b></div><button data-goto>Je choisis ma taille</button></div>
 <div>${[['Notre marque',X.etape1],['Nos articles',X.etape2],['Pour toi',X.etape3]].map((s,k)=>`<div class="u-step"><em>0${k+1}</em><div><b>${s[0]}</b><br><small>${e(s[1])}</small></div></div>`).join('')}</div>`);
 const g=conf?.parentElement.querySelectorAll(':scope>h2.u-t');
 if(g?.length){const l=g[g.length-1];l.innerHTML=title('meilleures').replace(/<\/?h2>/g,'');add(l.nextElementSibling,'afterend',`<p class="center"><a class="btn line" href="#c-${slug(x.categorie)}">Tout voir</a></p>`)}
@@ -1725,8 +1725,8 @@ let cl=trois('commandes');const ages=cl.map(age).filter(n=>n!==null),mini=ages.l
 while(cl.length<4)cl=cl.concat(cl);
 const cb=cl.map(a=>{const[n,p]=String(a.texte||'').split(/[→|,]/),g=age(a);return `<div class="cmd">${a.media?mm(a.media):vide}<div><b>${e(n||'')}</b>${p?`<br>→ ${e(p.trim())}`:''}${g===null?'':`<em>✓ Expédié ${g==0?'aujourd’hui':g==1?'hier':'il y a '+g+' jours'}</em>`}</div></div>`}).join('');
 const sec2=t.querySelectorAll('section.fiche.u')[1];
-sec2?.insertAdjacentHTML('afterbegin',`<div class="bx"><span class="tag">Messages clients</span><h2 class="u-t">Vos <em>messages</em> 💬</h2><p>Photos et messages envoyés par nos clients.</p><div class="mur">${col}</div></div>
-<div class="bx"><span class="tag">En direct de l’entrepôt</span><h2 class="u-t">${mini>0?'Les dernières <em>commandes</em>':'Les commandes <em>du jour</em>'}</h2>${mini===0?`<b>${new Date().toLocaleDateString('fr',{weekday:'short',day:'numeric',month:'short'})} 📦</b>`:''}<div class="dr" style="margin-top:10px"><div>${cb+cb}</div></div></div>`);
+sec2?.insertAdjacentHTML('afterbegin',`<div class="bx"><span class="tag">Messages clients</span><h2 class="u-t">Vos <em>messages</em></h2><p>Photos et messages envoyés par nos clients.</p><div class="mur">${col}</div></div>
+<div class="bx"><span class="tag">En direct de l’entrepôt</span><h2 class="u-t">${mini>0?'Les dernières <em>commandes</em>':'Les commandes <em>du jour</em>'}</h2>${mini===0?`<b>${new Date().toLocaleDateString('fr',{weekday:'short',day:'numeric',month:'short'})}</b>`:''}<div class="dr" style="margin-top:10px"><div>${cb+cb}</div></div></div>`);
 const stock=ex('stock'),fl=(stock.length?stock:D.produits.filter(y=>y.image).map(y=>({media:y.image,texte:y.nom}))).slice(0,6);
 const nm=[...t.querySelectorAll('h2.u-t')].find(n=>n.textContent.includes('Notre marque'));
 if(nm){if(nm.nextElementSibling?.classList.contains('u-h'))nm.nextElementSibling.remove();
@@ -1746,7 +1746,7 @@ render();
 </script>
 <script>
 let vuesOk=false;
-function VUES(){return D.vues||={vOn:true,vEmoji:'🔥',vTitre:'Sneaker très tendance en ce moment',vTexte:'personnes regardent cet article',vSource:''}}
+function VUES(){return D.vues||={vOn:true,vEmoji:'',vTitre:'Sneaker très tendance en ce moment',vTexte:'personnes regardent cet article',vSource:''}}
 </script>
 <script>
 (()=>{
@@ -1791,7 +1791,7 @@ details{border-bottom:1px solid #322A2A;padding:15px 0;font-weight:700}summary{l
 .ph{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,#161010,#161010);font-size:30px;color:#FFFFFF;text-align:center}
 .follow{display:inline-block;margin-top:14px;background:#0E0B0B;color:#FFFFFF;border-radius:30px;padding:10px 20px;font-size:11px;font-weight:700;box-shadow:-3px 0 #25f4ee,3px 0 #fe2c55}
 .br{color:inherit;text-decoration:none;border:1px solid #322A2A;background:var(--surf,var(--card));border-radius:20px;padding:6px 15px;font-size:12px}
-.rev{width:195px}.rev .im{height:195px;position:relative}.rev .im:after{content:'🔍';position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;background:#161010;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px #0005}.rev p{padding:8px 10px;font-size:12px}
+.rev{width:195px}.rev .im{height:195px;position:relative}.rev .im:after{content:'⤢';position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;background:#161010;display:grid;place-items:center;font-size:17px;box-shadow:0 4px 12px #0005}.rev p{padding:8px 10px;font-size:12px}
 .box{margin:24px 12px 0;background:color-mix(in srgb,var(--a) 8%,var(--card));border:1px solid color-mix(in srgb,var(--a) 30%,transparent);border-radius:14px;padding:14px 8px}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;height:330px;overflow:hidden;margin-top:10px;mask-image:linear-gradient(transparent,#000 12%,#000 88%,transparent)}.col{animation:up 18s linear infinite}.col:nth-child(2){animation-duration:25s}@keyframes up{to{transform:translateY(-50%)}}.cap{position:absolute;left:0;right:0;bottom:0;background:#000b;color:#FFFFFF;font-size:10px;padding:4px 6px}.msg{position:relative;height:145px;margin-bottom:7px;border-radius:9px;overflow:hidden}
 .col2{width:125px}.col2 .im{height:165px;position:relative}.col2 p{padding:6px 8px;font-size:10px}.stat{background:var(--grad,var(--a));color:#FFFFFF;border-radius:11px;padding:8px;flex:1;font-size:10px}.stat b{display:block;font-size:16px}
@@ -1810,8 +1810,8 @@ const day=n=>new Date(Date.now()+n*864e5).toLocaleDateString('fr-FR',{weekday:'s
 // Messages et commandes : ajoutés depuis ton admin (ou dans les listes en haut)
 const ex=k=>(D.extras?.[k]||[]).filter(a=>a.media);
 function boxes(){const M=[...MESSAGES.map(m=>({media:m})),...ex('messages')],C=[...COLIS,...ex('commandes').map(a=>{const[n,p]=(a.texte||'').split(',');return{img:a.media,nom:a.nom||n?.trim()||'Commande',pays:a.pays||p?.trim()||'—',quand:a.date?'Expédié le '+new Date(a.date).toLocaleDateString('fr-FR',{day:'numeric',month:'short'}):'Expédié'}})];
-return `<div class="box sec"><span class="pill">💬 MESSAGES CLIENTS</span><h2 class="t">Vos <em>messages</em> 💬</h2><div class="sm">Photos et messages envoyés après réception.</div><div class="cols">${[0,1,2].map(c=>{const l=(M.length?Array(Math.ceil(9/M.length)).fill(M).flat():fill(M,9)).filter((_,k)=>k%3==c);return `<div class="col">${[...l,...l,...l,...l].map(v=>`<div class="msg" data-zoom>${im(v.media,'💬','Message')}${v.nom||v.pays||v.texte?`<p class="cap"><b>${e([v.nom,v.pays].filter(Boolean).join(' · '))}</b> ${e(v.texte||'')}</p>`:''}</div>`).join('')}</div>`}).join('')}</div></div>
-<div class="box sec"><span class="pill">🔴 EN DIRECT DE L’ENTREPÔT</span><h2 class="t" style="font-size:19px">Les commandes <em>du jour</em> 📦</h2><span class="pill">${day(0)}</span><div class="row auto">${fill(C).map(c=>`<div class="card col2"><div class="im" data-zoom>${im(c.img,'📦','Photo colis')}</div><p><b class="t">${e(c.nom||'Exemple')}</b><br>→ ${e(c.pays||'Pays')}<br>✓ ${e(c.quand||'Date d’envoi')}</p></div>`).join('')}</div><div class="flex" style="margin-top:12px">${STATS.map(s=>`<div class="stat"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></div>
+return `<div class="box sec"><span class="pill">MESSAGES CLIENTS</span><h2 class="t">Vos <em>messages</em></h2><div class="sm">Photos et messages envoyés après réception.</div><div class="cols">${[0,1,2].map(c=>{const l=(M.length?Array(Math.ceil(9/M.length)).fill(M).flat():fill(M,9)).filter((_,k)=>k%3==c);return `<div class="col">${[...l,...l,...l,...l].map(v=>`<div class="msg" data-zoom>${im(v.media,'','Message')}${v.nom||v.pays||v.texte?`<p class="cap"><b>${e([v.nom,v.pays].filter(Boolean).join(' · '))}</b> ${e(v.texte||'')}</p>`:''}</div>`).join('')}</div>`}).join('')}</div></div>
+<div class="box sec"><span class="pill">EN DIRECT DE L’ENTREPÔT</span><h2 class="t" style="font-size:19px">Les commandes <em>du jour</em></h2><span class="pill">${day(0)}</span><div class="row auto">${fill(C).map(c=>`<div class="card col2"><div class="im" data-zoom>${im(c.img,'','Photo colis')}</div><p><b class="t">${e(c.nom||'Exemple')}</b><br>→ ${e(c.pays||'Pays')}<br>✓ ${e(c.quand||'Date d’envoi')}</p></div>`).join('')}</div><div class="flex" style="margin-top:12px">${STATS.map(s=>`<div class="stat"><b>${s[0]}</b>${s[1]}</div>`).join('')}</div></div>
 `}
 function defile(rt){rt.querySelectorAll('.auto').forEach(r=>{if(Date.now()<(r.hold||0)||r.scrollWidth<=r.clientWidth)return;r.scrollLeft+=r.querySelector('.rev')?2:1;if(r.scrollLeft>=r.scrollWidth-r.clientWidth-1)r.scrollLeft=0})}
 // Section sur la page d’accueil, avant l’inscription aux promotions
@@ -1838,30 +1838,30 @@ function html(i,x){
  const imgs=[x.image,x.image2,...(x.images||[])].filter((v,k,a)=>v&&a.indexOf(v)==k),g=fill(imgs);
  const sizes=(x.tailles||'').split(',').map(v=>v.trim()).filter(Boolean),out=stockDe(x)===0;
  const sel=`<select><option value="">Choisis ta pointure</option>${sizes.map(v=>`<option ${v==size?'selected':''}>${e(v)}</option>`).join('')}</select>`;
- const add=`<button class="btn" data-do="add" ${out?'disabled':''}>${out?'ÉPUISÉ':'AJOUTER AU PANIER<span class="gift">🎁</span>'}</button>`;
+ const add=`<button class="btn" data-do="add" ${out?'disabled':''}>${out?'ÉPUISÉ':'AJOUTER AU PANIER'}</button>`;
  const av=avisDe(x.nom),base=n=>n.split(' - ')[0],vars=D.produits.map((p,k)=>[p,k]).filter(([p])=>base(p.nom)==base(x.nom));
  const [a,b]=x.nom.split(' - '),code=codeActif();
  const note=av.length?(av.reduce((s,r)=>s+(+r.note||5),0)/av.length).toFixed(1):'—';
- return `<div class="w"><div class="gal"><div class="row" id="g">${g.map(v=>`<div class="s" data-zoom>${im(v,'👟','Photo produit')}</div>`).join('')}</div><button class="ar" style="left:8px" data-do="prev">‹</button><button class="ar" style="right:8px" data-do="next">›</button></div>
-<div class="p"><div class="row">${g.map((v,k)=>`<button class="th ${k?'':'on'}" data-go="${k}">${v?media(v):'👟'}</button>`).join('')}</div>
+ return `<div class="w"><div class="gal"><div class="row" id="g">${g.map(v=>`<div class="s" data-zoom>${im(v,'','Photo produit')}</div>`).join('')}</div><button class="ar" style="left:8px" data-do="prev">‹</button><button class="ar" style="right:8px" data-do="next">›</button></div>
+<div class="p"><div class="row">${g.map((v,k)=>`<button class="th ${k?'':'on'}" data-go="${k}">${v?media(v):''}</button>`).join('')}</div>
 <h1 class="t">${e(a)}${b?` - <em>${e(b)}</em>`:''}</h1><b class="red" style="font-size:21px">${eur(x.prix)}</b> ${x.ancien>x.prix?`<s class="sm">${eur(x.ancien)}</s> <span class="pill">VOUS ÉCONOMISEZ ${eur(x.ancien-x.prix)}</span>`:''}
 <div class="sm" style="margin:8px 0"><b>${note}/5</b> <span class="star">★★★★★</span> | ${av.length} avis</div>
-<div class="flex sm"><span><b>Coloris :</b> ${e(x.coloris||b||'')}</span><span>${vars.length} coloris</span></div><div class="row">${vars.map(([p,k])=>`<button class="th ${k==i?'on':''}" data-var="${k}">${p.image?media(p.image):'👟'}</button>`).join('')}</div>
+<div class="flex sm"><span><b>Coloris :</b> ${e(x.coloris||b||'')}</span><span>${vars.length} coloris</span></div><div class="row">${vars.map(([p,k])=>`<button class="th ${k==i?'on':''}" data-var="${k}">${p.image?media(p.image):''}</button>`).join('')}</div>
 ${VUES().vOn?`<div class="hot"><span>${e(VUES().vEmoji)}</span><div><div class="t red">${e(VUES().vTitre)}</div><i class="dot"></i><b id="n">${views}</b> ${e(VUES().vTexte)}<span id="ex">${vuesOk?'':' (exemple)'}</span></div></div>`:''}
-${sizes.length?`<div class="flex"><b class="t">Taille : <span id="tv">${e(size||'—')}</span></b><button data-do="guide" style="border:0;background:none;text-decoration:underline;font-size:11px">📏 Guide des tailles</button></div>${sel}<div class="soft"><b>Ça taille comment ?</b> Taille petit : prends une pointure au-dessus.<br><b>Entre deux pointures ?</b> Prends la plus grande.<br><b>Je peux échanger ?</b> Oui, tu as 14 jours pour retourner.</div>`:''}
-${add}<button class="duo" data-do="duo"><b>Complète le look avec une 2ᵉ pièce ↓</b><span>${D.panier.cadeau&&!+D.panier.montantCadeau&&+D.panier.articlesPourCadeau>1?'🎁 '+D.panier.articlesPourCadeau+' articles = '+e(D.panier.cadeau):'Haut, bas, sacoche : choisis ce qui va avec'}</span></button><div class="card" style="padding:8px;text-align:center;font-size:11px;margin:12px 0"><span style="background:#ffa8cd;color:#000;border-radius:4px;padding:2px 6px"><b>Klarna</b></span> Paiement en 3 ou 4 fois (bientôt)</div><div class="sm" style="text-align:center">PAIEMENT EXPRESS</div><div class="apple"> Pay <small>· bientôt</small></div>
-<div class="three"><div>🚚<br>Livraison offerte partout dans le monde</div><div>↺<br>Retour sous 14 jours</div><div>🔒<br>Paiement sécurisé</div></div>
-<div class="card steps"><div class="three"><div><i>🛍</i>Commandé<div class="sm">${day(0)}</div></div><div><i>🚚</i>Expédié<div class="sm">${day(1)} – ${day(3)}</div></div><div><i>🏠</i>Livré<div class="sm">${day(5)} – ${day(8)}</div></div></div><div class="hot" style="margin:8px 6px 0">💬 Photo + vidéo de ta commande sur WhatsApp, avant l’expédition</div></div>
+${sizes.length?`<div class="flex"><b class="t">Taille : <span id="tv">${e(size||'—')}</span></b><button data-do="guide" style="border:0;background:none;text-decoration:underline;font-size:11px">Guide des tailles</button></div>${sel}<div class="soft"><b>Ça taille comment ?</b> Taille petit : prends une pointure au-dessus.<br><b>Entre deux pointures ?</b> Prends la plus grande.<br><b>Je peux échanger ?</b> Oui, tu as 14 jours pour retourner.</div>`:''}
+${add}<button class="duo" data-do="duo"><b>Complète le look avec une 2ᵉ pièce ↓</b><span>${D.panier.cadeau&&!+D.panier.montantCadeau&&+D.panier.articlesPourCadeau>1?''+D.panier.articlesPourCadeau+' articles = '+e(D.panier.cadeau):'Haut, bas, sacoche : choisis ce qui va avec'}</span></button><div class="card" style="padding:8px;text-align:center;font-size:11px;margin:12px 0"><span style="background:#ffa8cd;color:#000;border-radius:4px;padding:2px 6px"><b>Klarna</b></span> Paiement en 3 ou 4 fois (bientôt)</div><div class="sm" style="text-align:center">PAIEMENT EXPRESS</div><div class="apple"> Pay <small>· bientôt</small></div>
+<div class="three"><div>Livraison offerte partout dans le monde</div><div>↺<br>Retour sous 14 jours</div><div>Paiement sécurisé</div></div>
+<div class="card steps"><div class="three"><div>Commandé<div class="sm">${day(0)}</div></div><div>Expédié<div class="sm">${day(1)} – ${day(3)}</div></div><div>Livré<div class="sm">${day(5)} – ${day(8)}</div></div></div><div class="hot" style="margin:8px 6px 0">Photo + vidéo de ta commande sur WhatsApp, avant l’expédition</div></div>
 <details><summary>Description</summary><p class="sm">${e(x.description)}</p></details><details><summary>Livraison & Retour Gratuit</summary><p class="sm">Livraison offerte, retour sous 14 jours.</p></details></div>
 <div class="sec p"><ma-tenue data-produit="${i}"></ma-tenue></div>
 <div class="sec p"><ma-looks></ma-looks></div>
-<div class="sec"><h2 class="t">Vous aimerez <em>aussi</em></h2><div class="row" id="pr">${D.produits.map((p,k)=>k==i?'':`<a class="card prod" href="#produit-${k}"><div class="im">${im(p.image,'👟','Photo')}</div><p><b class="t">${e(p.nom)}</b><br><b class="red">${eur(p.prix)}</b></p></a>`).join('')}</div><input type="range" class="slide" min="0" max="100" value="0" aria-label="Faire défiler les produits"></div>
+<div class="sec"><h2 class="t">Vous aimerez <em>aussi</em></h2><div class="row" id="pr">${D.produits.map((p,k)=>k==i?'':`<a class="card prod" href="#produit-${k}"><div class="im">${im(p.image,'','Photo')}</div><p><b class="t">${e(p.nom)}</b><br><b class="red">${eur(p.prix)}</b></p></a>`).join('')}</div><input type="range" class="slide" min="0" max="100" value="0" aria-label="Faire défiler les produits"></div>
 <ma-avis></ma-avis>
 ${boxesAcc()}
-<div class="sec">${head(PSEUDO,'<span class="tk">Vu sur <em>TikTok</em></span>','Unboxings et réactions honnêtes. Sans filtre, rien à cacher.')}<div class="row auto">${fill([...VIDEOS,...(D.videos||[]).map(v=>v.video).filter(Boolean)]).map(v=>`<div class="vid" data-zoom>${im(v,'🎬','Ta vidéo')}<span class="tag">🔴 VU SUR TIKTOK</span><span class="pill">${e(a)}</span></div>`).join('')}</div><span class="follow">SUIS-NOUS ${PSEUDO}</span>
+<div class="sec">${head(PSEUDO,'<span class="tk">Vu sur <em>TikTok</em></span>','Unboxings et réactions honnêtes. Sans filtre, rien à cacher.')}<div class="row auto">${fill([...VIDEOS,...(D.videos||[]).map(v=>v.video).filter(Boolean)]).map(v=>`<div class="vid" data-zoom>${im(v,'','Ta vidéo')}<span class="tag">VU SUR TIKTOK</span><span class="pill">${e(a)}</span></div>`).join('')}</div><span class="follow">SUIS-NOUS ${PSEUDO}</span>
 <div class="sm" style="margin-top:16px">LES MARQUES DISPONIBLES SUR LE SITE</div><div class="row auto" data-loop>${Array(4).fill([...new Set(D.produits.map(p=>p.marque).filter(Boolean))].map(m=>`<a class="br t" href="#c-${slug(m)}">${e(m)}</a>`).join('')).join('')}</div></div>
-<div class="sec p">${head(e(D.general.nom),'Notre marque.<br>Nos articles. <em>Pour toi.</em>','En direct de notre stock.')}<div class="fan">${diapos().map(c=>`<div data-zoom data-p="${c.k}" data-url="${/^https?:/.test(c.u)?e(c.u):''}">${im(c.v,'🧥',e(c.t||'Photo stock'))}</div>`).join('')}</div><div class="flex"><button class="ar" data-do="fl">‹</button><span class="sm">GLISSE POUR VOIR LE STOCK</span><button class="ar" data-do="fr">›</button></div></div>
-<div class="fast flex"><span>🔥 <b class="t">Ça part vite : les tailles partent une à une.</b></span><button data-do="size">JE CHOISIS MA TAILLE</button></div>
+<div class="sec p">${head(e(D.general.nom),'Notre marque.<br>Nos articles. <em>Pour toi.</em>','En direct de notre stock.')}<div class="fan">${diapos().map(c=>`<div data-zoom data-p="${c.k}" data-url="${/^https?:/.test(c.u)?e(c.u):''}">${im(c.v,'',e(c.t||'Photo stock'))}</div>`).join('')}</div><div class="flex"><button class="ar" data-do="fl">‹</button><span class="sm">GLISSE POUR VOIR LE STOCK</span><button class="ar" data-do="fr">›</button></div></div>
+<div class="fast flex"><span><b class="t">Ça part vite : les tailles partent une à une.</b></span><button data-do="size">JE CHOISIS MA TAILLE</button></div>
 </div>
 <div class="bar">${sizes.length?sel:''}${add}</div><button class="up" data-do="up">↑</button><dialog></dialog>`;
 }
@@ -1901,7 +1901,7 @@ function wire(){
 }
 // Texte sous « Nos marques »
 function plus(){const g=document.querySelector('#marques .grid');if(!g||document.querySelector('#ukplus'))return;
- g.insertAdjacentHTML('afterend','<div id="ukplus" style="text-align:center;margin-top:24px"><p style="font-weight:800;margin-bottom:12px">Et bien d’autres marques à découvrir ✨</p><a href="#nos-marques" style="display:inline-block;background:var(--grad,var(--a));color:#FFFFFF;border-radius:30px;padding:12px 24px;font-weight:800">Voir plus de modèles →</a></div>')}
+ g.insertAdjacentHTML('afterend','<div id="ukplus" style="text-align:center;margin-top:24px"><p style="font-weight:800;margin-bottom:12px">Et bien d’autres marques à découvrir</p><a href="#nos-marques" style="display:inline-block;background:var(--grad,var(--a));color:#FFFFFF;border-radius:30px;padding:12px 24px;font-weight:800">Voir plus de modèles →</a></div>')}
 const old=render;render=function(){old();open();plus();accueil()};
 addEventListener('hashchange',open);open();plus();accueil();
 })();
@@ -1936,7 +1936,7 @@ const pageAvant=page;
 page=function(h){
 if(h!='nos-marques')return pageAvant(h);
 const l=toutesMarques().map(n=>({n,p:D.produits.filter(p=>slug(p.marque)==slug(n)),img:D.marques.find(m=>slug(m.nom)==slug(n))?.image}));
-return `<section class="nm"><h2>${br(tf('Nos marques'))}</h2><input id="nm-q" type="search" placeholder="Rechercher une marque ou un modèle…" aria-label="Rechercher une marque ou un modèle"><p id="nm-vide" class="center" hidden>Aucun résultat</p><div class="nm-chips">${l.map((m,i)=>`<button data-nm="${i}">${e(m.n)}</button>`).join('')}</div>${l.map((m,i)=>`<article class="nm-b" id="nm-${i}"><a class="nm-t" href="#c-${slug(m.n)}">${m.img?media(m.img,m.n):''}<span><b>${e(m.n)}</b><small>${m.p.length} modèle${m.p.length>1?'s':''}</small></span><u>Tout voir ›</u></a>${m.p.length?`<div class="nm-r">${m.p.map(p=>`<a href="#produit-${D.produits.indexOf(p)}"><div class="nm-i">${p.image?media(p.image,p.nom):'👟'}</div><b>${e(p.nom)}</b><span>${eur(p.prix)}</span></a>`).join('')}</div>`:'<small>Bientôt disponible</small>'}</article>`).join('')}<div class="center"><a class="btn" href="#c-tout">Voir tout le catalogue</a></div></section>`};
+return `<section class="nm"><h2>${br(tf('Nos marques'))}</h2><input id="nm-q" type="search" placeholder="Rechercher une marque ou un modèle…" aria-label="Rechercher une marque ou un modèle"><p id="nm-vide" class="center" hidden>Aucun résultat</p><div class="nm-chips">${l.map((m,i)=>`<button data-nm="${i}">${e(m.n)}</button>`).join('')}</div>${l.map((m,i)=>`<article class="nm-b" id="nm-${i}"><a class="nm-t" href="#c-${slug(m.n)}">${m.img?media(m.img,m.n):''}<span><b>${e(m.n)}</b><small>${m.p.length} modèle${m.p.length>1?'s':''}</small></span><u>Tout voir ›</u></a>${m.p.length?`<div class="nm-r">${m.p.map(p=>`<a href="#produit-${D.produits.indexOf(p)}"><div class="nm-i">${p.image?media(p.image,p.nom):''}</div><b>${e(p.nom)}</b><span>${eur(p.prix)}</span></a>`).join('')}</div>`:'<small>Bientôt disponible</small>'}</article>`).join('')}<div class="center"><a class="btn" href="#c-tout">Voir tout le catalogue</a></div></section>`};
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-nm]');if(b)$('#nm-'+b.dataset.nm)?.scrollIntoView({behavior:'smooth'})});
 document.addEventListener('input',ev=>{if(ev.target.id!='nm-q')return;
 const q=slug(ev.target.value.trim());let n=0;
@@ -1947,7 +1947,7 @@ $('#nm-vide').hidden=n>0});
 const liens=c=>toutesMarques().map(n=>`<a class="${c}" href="#c-${slug(n)}">${c?`<b>${e(n)}</b>›`:e(n)}</a>`).join('');
 const menuAvant=drawer;
 drawer=function(mode){menuAvant(mode);if(mode!='menu')return;
-$('#side hr')?.insertAdjacentHTML('beforebegin',`<details class="nm-d"><summary class="mi"><i>🏷️</i><b>${e(tf('Nos marques'))}</b>⌄</summary>${liens('mi')}<a class="mi" href="#nos-marques"><b>Voir toutes les marques</b>›</a></details>`)};
+$('#side hr')?.insertAdjacentHTML('beforebegin',`<details class="nm-d"><summary class="mi"><b>${e(tf('Nos marques'))}</b>⌄</summary>${liens('mi')}<a class="mi" href="#nos-marques"><b>Voir toutes les marques</b>›</a></details>`)};
 const dessinAvant=draw;
 draw=function(){dessinAvant();
 document.body.classList.toggle('acc',['','#accueil'].includes(location.hash));
@@ -2013,7 +2013,7 @@ trans.classList.remove('on');trans.innerHTML=logo()+'<i></i>';void trans.offsetW
 <style>#avis .pic h3{color:#FFFFFF!important}</style>
 <script>
 (()=>{
-const T={msgTag:'💬 MESSAGES CLIENTS',msgTitre:'Vos messages 💬',msgSous:'Photos et messages envoyés après réception.',cmdTag:'🔴 EN DIRECT DE L’ENTREPÔT',cmdTitre:'Les commandes du jour 📦',chiffre:'…',chiffreNom:'COLIS EXPÉDIÉS',delai:'24-72 h',delaiNom:'EXPÉDITION',tendance:'Sneaker très tendance en ce moment',conseil:'Bloc « Ça taille comment ? »',livraison:'Livraison offerte partout dans le monde',retour:'Retour sous 14 jours',paiement:'Paiement sécurisé',marqueTitre:'Notre marque.Nos articles. Pour toi.',stockSous:'En direct de notre stock.',vite:'Ça part vite : les tailles partent une à une.',aussi:'Vous aimerez aussi',autres:'Et bien d’autres marques à découvrir ✨',suivre:'Suis-nous'};
+const T={msgTag:'MESSAGES CLIENTS',msgTitre:'Vos messages',msgSous:'Photos et messages envoyés après réception.',cmdTag:'EN DIRECT DE L’ENTREPÔT',cmdTitre:'Les commandes du jour',chiffre:'…',chiffreNom:'COLIS EXPÉDIÉS',delai:'24-72 h',delaiNom:'EXPÉDITION',tendance:'Sneaker très tendance en ce moment',conseil:'Bloc « Ça taille comment ? »',livraison:'Livraison offerte partout dans le monde',retour:'Retour sous 14 jours',paiement:'Paiement sécurisé',marqueTitre:'Notre marque.Nos articles. Pour toi.',stockSous:'En direct de notre stock.',vite:'Ça part vite : les tailles partent une à une.',aussi:'Vous aimerez aussi',autres:'Et bien d’autres marques à découvrir',suivre:'Suis-nous'};
 const norm=s=>s.replace(/\s+/g,' ').trim(),val=k=>D.textes['s_'+k];
 const fmt=v=>e(v).replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>');
 const maj=(n,p,v)=>{if(n[p]!==v)n[p]=v};
@@ -2043,7 +2043,7 @@ setInterval(()=>{
  const app=document.querySelector('#app');if(app)fix(app);
  document.querySelectorAll('div').forEach(d=>d.shadowRoot&&fix(d.shadowRoot));
 },300);
-TABS.push(['sections','✏️ Textes des sections','']);GR['🛍️ Boutique'].unshift('sections');
+TABS.push(['sections','Textes des sections','']);GR['Boutique'].unshift('sections');
 const avant=admin;
 admin=function(){if(atab!='sections')return avant();
  return `<section class="adm"><h2>Administration</h2><p class="center"><a class="btn k" href="#accueil">Voir le site</a></p>${navAdm()}<div class="box"><p>Vide = texte d’origine. Dans un titre, écris *un mot* pour le mettre en couleur.</p>${Object.entries(T).map(([k,d])=>`<label>${e(d)}<textarea data-p="textes.s_${k}">${e(val(k)||'')}</textarea></label>`).join('')}</div></section>`};
@@ -2160,7 +2160,7 @@ if(!D.ordre.includes('questions'))D.ordre.splice(Math.max(0,D.ordre.indexOf('new
 const champs=()=>D.faq.forEach(f=>f.theme??='');champs();
 NEW.faq={question:'Question',reponse:'Réponse',theme:''};
 L.theme='Catégorie du filtre (vide = automatique)';
-TABS.push(['questions','❓ FAQ sur l’accueil','faq']);GR['🏠 Accueil'].push('questions');
+TABS.push(['questions','FAQ sur l’accueil','faq']);GR['Accueil'].push('questions');
 const adminAvant=admin;admin=function(){champs();return adminAvant()};
 
 /* ---- Construction de la FAQ ---- */
@@ -2281,7 +2281,7 @@ info='✓ En ligne : '+n+' fichier(s) envoyé(s)'+(manque?', '+manque+' introuva
 const save0=save;save=()=>{save0();set('sc_dirty',1)};
 const admin2=admin;
 admin=()=>{if(!S)return box('Administration',`${inp('sc-mail','Email','','email')}${inp('sc-mdp','Mot de passe','','password')}<button class="wide" data-sc="in">Se connecter</button><p id="sc-info" role="alert">${e(info)}</p>`);
-return admin2().replace('</h2>',()=>`</h2><div class="box center"><button class="wide" data-sc="pub">🚀 Publier en ligne</button><button class="line" data-sc="out">Se déconnecter</button><p id="sc-info" role="status">${e(info)}</p></div>`)};
+return admin2().replace('</h2>',()=>`</h2><div class="box center"><button class="wide" data-sc="pub">Publier en ligne</button><button class="line" data-sc="out">Se déconnecter</button><p id="sc-info" role="status">${e(info)}</p></div>`)};
 
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-sc]');if(!b||b.disabled)return;const a=b.dataset.sc;
 if(a=='out'){S=null;set('sc_sess',null);info='';render();return}
@@ -2330,23 +2330,49 @@ const aller=(de,vers)=>{if(!de.length)return;vers.push(prec);D=JSON.parse(de.pop
 
 const raz=()=>get('sc_raz',[]);
 const apres=v=>{const s=(raz().at(-1)||{})[v.t];return !s||new Date(v.at)>new Date(s)};
-const liste=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-per+1);return (EV||[]).filter(v=>apres(v)&&(!per||new Date(v.at)>=d))};
+let du='',au='',met='ca';
+const M={ca:'Chiffre d’affaires',commande:'Commandes',visite:'Visites',produit:'Vues produit'};
+const jour=(x=new Date())=>{const d=new Date(x);d.setHours(0,0,0,0);return d};
+const plus=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+function bornes(){const fin=plus(jour(),1);
+if(per==-1)return[du?new Date(du+'T00:00'):new Date(0),au?plus(new Date(au+'T00:00'),1):fin];
+return[per?plus(jour(),1-per):new Date(0),fin]}
+const entre=(a,b)=>(EV||[]).filter(v=>apres(v)&&new Date(v.at)>=a&&new Date(v.at)<b);
+const liste=()=>entre(...bornes());
+const mesure=(l,k)=>{const x=l.filter(v=>v.t==(k=='ca'?'commande':k));return k=='ca'?x.reduce((a,v)=>a+(+v.val||0),0):x.length};
 const lire=()=>{if(EV||etat=='…')return;if(!SC){EV=get('sc_ev',[]);return}etat='…';SC.lire().then(l=>{EV=l;etat=''}).catch(x=>{EV=[];etat=x.message}).finally(render)};
 const btn=(o,t,c='',v='')=>`<button type="button" class="${c}" data-o="${o}" data-v="${v}">${t}</button>`;
 
-function tdb(){lire();const l=liste(),n=k=>l.filter(v=>v.t==k).length;
-const jours=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return (EV||[]).filter(v=>v.t=='visite'&&apres(v)&&new Date(v.at).toDateString()==d.toDateString()).length}),max=Math.max(1,...jours);
+function tdb(){lire();const l=liste();
 const top=Object.entries(l.filter(v=>v.t=='produit').reduce((a,v)=>(a[v.ref]=(a[v.ref]||0)+1,a),Object.create(null))).sort((a,b)=>b[1]-a[1]).slice(0,5);
 const pb=[],ajout=(q,t,tab)=>q&&pb.push(`<div class="ap-l"><span>${q} ${t}</span><button type="button" class="line" data-at="${tab}">Corriger</button></div>`);
 ajout(D.produits.filter(p=>!p.image).length,'produit(s) sans photo','produits');
 ajout(D.produits.filter(p=>!(p.prix>0)).length,'produit(s) sans prix','produits');
 ajout((D.faq||[]).filter(f=>/à compléter/i.test(f.reponse)).length,'réponse(s) FAQ à compléter','faq');
 ajout((D.pages||[]).filter(p=>/à compléter/i.test(p.contenu)).length,'page(s) légale(s) à compléter','pages');
-return `<div class="box">${etat=='…'?'<p>Chargement…</p>':etat?`<p role="alert">Statistiques indisponibles : ${e(etat)}. As-tu exécuté analyses.sql dans Supabase ?</p>`:''}${SC?'':'<p>Supabase non détecté : seul cet appareil est compté.</p>'}
-<div class="ap-c">${[[1,'Aujourd’hui'],[7,'7 jours'],[30,'30 jours'],[0,'Tout']].map(([v,t])=>btn('per',t,per==v?'':'soft',v)).join('')}</div>
-<div class="ap-k">${Object.entries(K).map(([k,t])=>`<div>${t}<b>${n(k)}</b>${btn('raz','Remettre à zéro','line',k)}</div>`).join('')}<div>Montant commandé<b>${eur(l.filter(v=>v.t=='commande').reduce((a,v)=>a+ +v.val,0))}</b></div><div>Commandes / visites<b>${n('visite')?(n('commande')/n('visite')*100).toFixed(1):0} %</b></div></div>
-<h3>Visites sur 14 jours</h3><div class="ap-g">${jours.map(v=>`<i style="height:${v/max*100}%" title="${v}"></i>`).join('')}</div><p>Meilleur jour : ${Math.max(...jours)} visite(s)</p>
-<h3>Produits les plus vus</h3>${top.map(([p,v])=>`<div class="ap-l"><span>${e(p)}</span><b>${v}</b></div>`).join('')||'<p>Pas encore de données.</p>'}
+let[a,b]=bornes();const cmp=+a>0?entre(new Date(a-(b-a)),a):null;
+if(!+a)a=jour(l.reduce((m,v)=>Math.min(m,new Date(v.at)),Date.now()));
+const nj=Math.round((b-a)/864e5),mode=nj<=1?'h':nj<=92?'d':'m';
+const cle=d=>mode=='h'?d.getHours()+' h':d.toLocaleDateString('fr-FR',mode=='d'?{day:'2-digit',month:'2-digit'}:{month:'short',year:'2-digit'});
+const G=new Map();for(let d=new Date(a);d<b&&d<=new Date();mode=='h'?d.setHours(d.getHours()+1):mode=='d'?d.setDate(d.getDate()+1):d.setMonth(d.getMonth()+1,1))G.set(cle(d),[]);
+l.forEach(v=>G.get(cle(new Date(v.at)))?.push(v));
+const pts=[...G].map(([k,x])=>[k,mesure(x,met)]),max=Math.max(1,...pts.map(p=>p[1])),fmt=v=>met=='ca'?eur(v):v;
+const carte=(t,f,k,fx=eur)=>{const v=f(l),p=cmp&&f(cmp),d=p?(v-p)/p*100:null;
+return `<div>${t}<b>${fx(v)}</b><small>${d==null?'Pas de comparaison':(d>=0?'▲ +':'▼ ')+d.toFixed(0)+' % vs période précédente'}</small>${k?btn('raz','Remettre à zéro','line',k):''}</div>`};
+const nb=k=>x=>mesure(x,k),ent=v=>v;
+return `<style>.ap-k div{border:1px solid #8883;border-radius:14px;padding:12px}.ap-k small{display:block;opacity:.7}.ap .ap-g button{flex:1;min-width:0;min-height:2px;margin:0;padding:0;border:0;box-shadow:none;border-radius:4px 4px 0 0;background:var(--grad,var(--a))}</style>
+<div class="box">${etat=='…'?'<p>Chargement…</p>':etat?`<p role="alert">Statistiques indisponibles : ${e(etat)}. As-tu exécuté analyses.sql dans Supabase ?</p>`:''}${SC?'':'<p>Supabase non détecté : seul cet appareil est compté.</p>'}
+<div class="ap-c">${[[1,'Aujourd’hui'],[7,'7 jours'],[30,'30 jours'],[90,'90 jours'],[0,'Tout']].map(([v,t])=>btn('per',t,per==v?'':'soft',v)).join('')}</div>
+<div class="ap-c"><label>Du <input type="date" id="ad-du" value="${du}"></label><label>au <input type="date" id="ad-au" value="${au}"></label></div>
+<div class="ap-k">${carte('Chiffre d’affaires',nb('ca'))}${carte('Commandes',nb('commande'),'commande',ent)}
+${carte('Panier moyen',x=>mesure(x,'ca')/(mesure(x,'commande')||1))}${carte('Visites',nb('visite'),'visite',ent)}
+${carte('Vues produit',nb('produit'),'produit',ent)}${carte('Ajouts au panier',nb('panier'),'panier',ent)}
+${carte('Commandes / visites',x=>mesure(x,'commande')/(mesure(x,'visite')||1)*100,'',v=>v.toFixed(1)+' %')}</div>
+<p><small>Chiffre d’affaires : montant des commandes validées sur le site, pas des paiements vérifiés.</small></p></div>
+<div class="box"><h3>Évolution</h3><div class="ap-c">${Object.entries(M).map(([k,t])=>btn('met',t,met==k?'':'soft',k)).join('')}</div>
+<div class="ap-g" style="gap:${pts.length>31?1:3}px">${pts.map(([k,v])=>`<button type="button" data-o="pt" data-v="${k} : ${fmt(v)}" aria-label="${k} : ${fmt(v)}" style="height:${v/max*100}%"></button>`).join('')}</div>
+<p id="ad-pt" role="status">${pts.length?`Du ${pts[0][0]} au ${pts.at(-1)[0]}. Touche une barre pour voir sa valeur.`:'Aucune donnée sur cette période.'}</p></div>
+<div class="box"><h3>Produits les plus consultés</h3>${top.map(([p,v])=>`<div class="ap-l"><span>${e(p)}</span><b>${v}</b></div><progress max="${top[0][1]}" value="${v}" style="width:100%;accent-color:var(--a)"></progress>`).join('')||'<p>Pas encore de données.</p>'}
 <div class="ap-c">${btn('raz','Tout remettre à zéro','','all')}${btn('razu','Annuler la dernière remise à zéro','line')}${btn('razx','Tout restaurer','line')}${btn('maj','Actualiser','soft')}</div></div>
 <div class="box"><h3>À vérifier</h3>${pb.join('')||'<p>Tout est en ordre.</p>'}</div>`}
 
@@ -2359,7 +2385,9 @@ const dl=(nom,txt)=>{const a=document.createElement('a');a.href=URL.createObject
 const arr=n=>Math.max(0,Math.round(n*100)/100);
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-o]');if(!b)return;const a=b.dataset.o,v=b.dataset.v;
 if(a=='undo')return aller(H,R);if(a=='redo')return aller(R,H);
-if(a=='per')per=+v;
+if(a=='pt'){$('#ad-pt').textContent=v;return}
+if(a=='met')met=v;
+if(a=='per'){per=+v;du=au=''}
 if(a=='raz'){const s={...raz().at(-1)};(v=='all'?Object.keys(K):[v]).forEach(k=>s[k]=new Date().toISOString());set('sc_raz',[...raz(),s])}
 if(a=='razu')set('sc_raz',raz().slice(0,-1));
 if(a=='razx')set('sc_raz',[]);
@@ -2373,12 +2401,13 @@ render()});
 addEventListener('input',ev=>{if(ev.target.closest?.('.ap'))ev.stopImmediatePropagation()},true);
 addEventListener('change',ev=>{const t=ev.target;if(!t.closest?.('.ap'))return;ev.stopImmediatePropagation();
 if(t.dataset.px){D.produits[t.dataset.px].prix=arr(+t.value||0);save()}
+if(t.id=='ad-du'||t.id=='ad-au'){t.id=='ad-du'?du=t.value:au=t.value;per=-1;render()}
 if(t.id=='ad-moi')set('sc_moi',t.checked?1:0);
 if(t.id=='ad-imp'&&t.files[0])t.files[0].text().then(x=>{const j=JSON.parse(x);if(!Array.isArray(j.produits))throw 0;D={...D,...j};save();render()}).catch(()=>alert('Ce fichier n’est pas une sauvegarde valide.'));
 if(t.id=='ad-q'&&t.value){const q=t.value,f=TABS.find(x=>x[1]==q);atab=f?f[0]:'produits';render();if(!f){const d=$$('.adm details').find(d=>d.textContent.includes(q));if(d){d.open=true;d.scrollIntoView({block:'center'})}}}},true);
 
-TABS.push(['tdb','📊 Analyses',''],['outils','🧰 Outils','']);
-const vieux={...GR};for(const k in GR)delete GR[k];Object.assign(GR,{'📊 Pilotage':['tdb','outils']},vieux);atab='tdb';
+TABS.push(['tdb','Tableau de bord',''],['outils','Outils','']);
+const vieux={...GR};for(const k in GR)delete GR[k];Object.assign(GR,{'Pilotage':['tdb','outils']},vieux);atab='tdb';
 const MES={tdb,outils},a0=admin;
 admin=()=>{const moi=atab;if(MES[moi])atab='plan';const h=a0();atab=moi;
 const t=document.createElement('template');t.innerHTML=h;const s=t.content.querySelector('.adm'),nav=s?.querySelector('.atabs');if(!nav)return h;
@@ -2552,7 +2581,7 @@ svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .ligne-acc{position:relative;margin-top:10px}
 .acc{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px 9px 9px;border:1.5px dashed #322A2A;border-radius:20px;text-align:left}
 .acc.pris{border:2px solid #322A2A;padding-right:52px}
-.acc .img{flex:none;width:52px;height:52px;border-radius:13px}.acc .img .sans{font-size:0}.acc .img .sans:before{content:'🧦';font-size:24px}
+.acc .img{flex:none;width:52px;height:52px;border-radius:13px}.acc .img .sans{font-size:0}.acc .img .sans:before{content:'';font-size:24px}
 .acc>span:not(.img){flex:1;min-width:0}.acc b{display:block;font-size:13px}.acc small{color:#C9B3B3}
 .ligne-acc .x{top:19px;right:12px}
 .recap{margin-top:14px;padding:20px 18px;border-radius:24px;background:linear-gradient(150deg,#1C1515,#000);color:#FFFFFF}
@@ -2615,7 +2644,7 @@ dialog[open]{animation:monte .35s cubic-bezier(.2,.9,.3,1)}@keyframes monte{from
 @keyframes bouge{8%{rotate:-12deg}16%{rotate:10deg}24%{rotate:0deg}}
 @keyframes onde{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 70%,#0000)}70%,100%{box-shadow:0 0 0 12px #0000}}
 @keyframes eclat{30%,100%{translate:100%}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.carte,.idee{background:#fff!important;color:#120404!important}.carte h4{color:#120404}.sc{background:#f3f1f1!important;color:#120404}.sc .tx small{color:#6b6567}.sc .img,.idee .img{background:#fff}.hasard{background:#fff!important;color:#120404!important}.recap{background:#000!important}`;
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
 
 class Tenue extends HTMLElement{
 connectedCallback(){
@@ -2662,22 +2691,55 @@ idees(){const froid=x=>/doudoune|veste|parka|manteau|bonnet/.test(net(x.p.nom+' 
  .filter(o=>{const c=o.l.map(x=>x.i).join();if(o.l.length<2||vues.has(c))return false;vues.add(c);return true})}
 dessiner(){const R=this.shadowRoot,c=this.choisies(),l=Object.values(c),n=QUATRE.filter(s=>c[s.k]).length,total=l.reduce((t,r)=>t+(+r.p.prix||0),0),fp=this.dataset.produit!=null,page=this.dataset.mode=='page',ouvert=R.querySelector('dialog')?.open;
  if(ouvert)return;
- const tuile=s=>{const r=c[s.k],anim=this.neuf.has(s.k)?' pose':'';return r?`<div class="case plein ${s.k}${anim}" style="animation-delay:${SLOTS.indexOf(s)*70}ms"><button class="voir" data-a="ouvrir" data-k="${s.k}" aria-label="${tr(s.choix)} (${e(r.p.nom)})">${photo(r.p)}<span class="et"><span>${e(r.p.nom)}</span><b>${eur(r.p.prix)}</b></span></button><button class="x" data-a="oter" data-k="${s.k}" aria-label="${tr('Retirer de la tenue')}">×</button></div>`
+ const tuile=s=>{const r=c[s.k],anim=this.neuf.has(s.k)?' pose':'';return r?`<div class="case plein ${s.k}${anim}" style="animation-delay:${SLOTS.indexOf(s)*70}ms"><button class="voir" data-a="ouvrir" data-k="${s.k}" aria-label="${tr(s.choix)} (${e(r.p.nom)})"><span class="lab">${tr(s.nom)}</span>${photo(r.p)}<span class="et"><span>${e(r.p.nom)}</span><b>${eur(r.p.prix)}</b></span></button><button class="x" data-a="oter" data-k="${s.k}" aria-label="${tr('Retirer de la tenue')}">×</button></div>`
   :`<button class="case rien ${s.k}" data-a="ouvrir" data-k="${s.k}" aria-label="${tr(s.choix)}">${svg(s.ic)}<b>${tr(s.nom)}</b>${dispo(s.k).length?'<i aria-hidden="true">+</i>':`<small>${tr('Bientôt')}</small>`}</button>`};
  const ligne=(s,j)=>{const r=c[s.k];return `<div class="sc ${r?'ok':''} ${this.neuf.has(s.k)?'pose':''}" style="--d:${j*90}ms"><button data-a="ouvrir" data-k="${s.k}">${r&&r.p.image?photo(r.p):`<span class="img">${svg(s.ic)}</span>`}<span class="tx"><b>${tr(s.nom)}</b><small>${r?e(r.p.nom)+' · '+eur(r.p.prix):tr(dispo(s.k).length?s.choix:'Bientôt')}</small></span>${r?'':'<i aria-hidden="true">+</i>'}</button>${r?`<button class="x" data-a="oter" data-k="${s.k}" aria-label="${tr('Retirer de la tenue')}">×</button>`:''}</div>`};
  const g=D.panier,euro=+g.montantCadeau>0,but=euro?+g.montantCadeau:+g.articlesPourCadeau,fait=euro?sum()+total:cart.length+l.length,reste=but-fait;
- const cadeau=g.cadeau&&but>0&&l.length?`<div class="cad ${reste<=0?'ok':''}">${reste<=0?'🎁 '+tr('Ta tenue débloque : {x}',{x:g.cadeau}):tr('Plus que {n} pour : {x}',{n:euro?eur(reste):reste,x:g.cadeau})}<span class="jauge"><i style="width:${Math.min(100,fait/but*100)}%"></i></span></div>`:'';
+ const cadeau=g.cadeau&&but>0&&l.length?`<div class="cad ${reste<=0?'ok':''}">${reste<=0?''+tr('Ta tenue débloque : {x}',{x:g.cadeau}):tr('Plus que {n} pour : {x}',{n:euro?eur(reste):reste,x:g.cadeau})}<span class="jauge"><i style="width:${Math.min(100,fait/but*100)}%"></i></span></div>`:'';
  setTimeout(()=>this.vu=1);
- R.innerHTML=`<style>${CSS}</style>${fp?`<h2>${tr('Ne repars pas avec')} <em>${tr('une seule pièce')}</em></h2><p class="intro">${tr(Object.keys(this.force).length?'Celle-ci est déjà dans ton look. Ajoute le reste : tout part au panier en un clic.':'Choisis ce qui ira avec : tout part au panier en un clic.')}</p>`:''}
-<div class="act"><button class="hasard" data-a="hasard"><i aria-hidden="true">🎲</i>${tr('Tenue surprise')}</button>${l.length?`<button class="vider" data-a="vider">${tr('Tout vider')}</button>`:''}</div>
-<div class="grille"><div class="carte ${this.vu?'':'entre'}">${QUATRE.map(ligne).join('')}<h4>${tr('Accessoires')}</h4>${SLOTS.slice(4).filter(x=>x.k=='sacoche'||dispo(x.k).length).map(ligne).join('')}</div>
-<div class="recap"><div class="tot"><span><b>${tr('Ta tenue')}</b><small>${tr('{n} sur 4 pièces',{n})}</small></span><strong>${eur(total)}</strong></div>
+ R.innerHTML=`<style>${CSS}${PLUS}</style>${fp?`<h2>${tr('Ne repars pas avec')} <em>${tr('une seule pièce')}</em></h2><p class="intro">${tr(Object.keys(this.force).length?'Celle-ci est déjà dans ton look. Ajoute le reste : tout part au panier en un clic.':'Choisis ce qui ira avec : tout part au panier en un clic.')}</p>`:''}
+<div class="act"><button class="hasard" data-a="hasard">${tr('Tenue surprise')}</button>${l.length?`<button class="vider" data-a="vider">${tr('Tout vider')}</button>`:''}</div>
+<div class="grille"><div class="carte"><div class="plat">${QUATRE.map(tuile).join('')}</div><h4>${tr('Accessoires')}</h4><div class="sous">${SLOTS.slice(4).filter(x=>x.k=='sacoche'||dispo(x.k).length).map(tuile).join('')}</div>${page&&l.length?`<div class="flot ${this.tot?'':'arrive'}"><span><small>${tr('{n} sur 4 pièces',{n})}</small><strong data-tot>${eur(total)}</strong></span><button data-a="panier">${tr('Ajouter au panier')}</button></div>`:''}</div>
+<div class="recap"><div class="tot"><span><b>${tr('Ta tenue')}</b><small>${tr('{n} sur 4 pièces',{n})}</small></span><strong data-tot>${eur(total)}</strong></div>
 ${total&&codeActif()?`<p class="code">${tr('Soit {p} avec le code {c}',{p:eur(total*(1-g.remisePourcent/100)),c:g.code})}</p>`:''}
 <div class="pts" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
 ${SLOTS.filter(s=>c[s.k]&&tailles(c[s.k].p).length>1).map(s=>{const r=c[s.k];return `<label class="tl" data-l="${s.k}"><span><b>${tr(s.nom)}</b><small>${e(r.p.nom)}</small></span><select data-k="${s.k}" aria-label="${tr('Taille')} ${tr(s.nom)}"><option value="">${tr('Taille')}</option>${tailles(r.p).map(t=>`<option ${t==r.t?'selected':''}>${e(t)}</option>`).join('')}</select></label>`}).join('')}
 ${cadeau}<button class="cta" data-a="panier" ${l.length?'':'disabled'}>${tr(l.length?'Ajouter la tenue au panier':'Choisis une première pièce')}</button><p class="msg" role="status"></p></div></div>
 ${page&&this.idees().length?`<div class="idees"><h3>${tr('Besoin d’une idée ?')}</h3><div class="liste-i">${this.idees().map((o,i)=>`<div class="idee"><div><span>${tr(o.nom)}</span><span>${eur(o.l.reduce((t,x)=>t+(+x.p.prix||0),0))}</span></div><div class="minis">${o.l.map(x=>photo(x.p)).join('')}</div><button data-a="essayer" data-n="${i}">${tr('Essayer cette tenue')}</button></div>`).join('')}</div></div>`:''}
 <dialog></dialog>`}}
+const PLUS=`
+.carte{padding:12px;border:1px solid #ffffff1f;background:#151011}.carte h4{color:#fff;font-style:normal;text-transform:none}
+.plat{grid-template-areas:"tete haut" "bas pieds";grid-template-rows:none}.plat .case{height:184px}
+.sous{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sous .case{height:136px;border-radius:16px}
+.case{width:100%;border-radius:18px;transition:scale .2s,border-color .2s}.case:active{scale:.97}
+.rien{background:#ffffff08;border:1px solid #ffffff30;color:#fff}.rien:hover{background:#ffffff12;border-color:var(--a)}
+.rien b,.rien small{color:#fff;font-style:normal;text-transform:none;font-size:13px}.rien i{width:28px;height:28px;font-size:19px}.rien svg{width:42px;height:42px}
+.sous .rien{gap:6px}.sous .rien svg{width:30px;height:30px}.sous .rien i{display:none}
+.plein{background:#fff;border:2px solid var(--a);color:#120404}.plein .img{background:#fff;color:#120404}
+.lab{display:block;padding:7px 10px;font-size:12px;font-weight:800;border-bottom:1px solid #0000001a}
+.plein .et{background:#120d0e;color:#fff}.plein .x{top:4px;right:4px;width:28px;height:28px}
+.sous .lab{font-size:11px;padding:5px 7px}.sous .et{padding:4px 7px 6px}.sous .et span{font-size:10.5px}.sous .et b{font-size:12px}
+.roul{position:absolute;inset:0;z-index:2;display:grid;overflow:hidden;background:#fff}.roul .img{width:100%;height:100%;background:#fff;animation:defile .09s linear infinite}@keyframes defile{from{translate:0 -16px;filter:blur(2px)}to{translate:0 16px}}
+.hasard{flex:1;justify-content:center;min-height:52px;font-weight:900}
+.recap{background:#0b0809}.tot strong{font-size:34px;font-variant-numeric:tabular-nums}
+.flot{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 58px 0 0;padding:7px 7px 7px 18px;border-radius:40px;background:#fff;color:#120404;box-shadow:0 14px 34px #000c}
+.flot small{display:block;font-size:11px;font-weight:700}.flot strong{font-size:19px;font-weight:900}.flot button{min-height:46px;padding:0 14px;border-radius:30px;background:var(--grad,var(--a));color:#fff;font-weight:900}
+.arrive{animation:surgit .4s ease-out both}@keyframes surgit{from{opacity:0;translate:0 20px}}
+.choix button{background:#ffffff08;animation:surgit .35s ease-out backwards}.choix button:nth-child(2){animation-delay:.05s}.choix button:nth-child(3){animation-delay:.1s}.choix button:nth-child(n+4){animation-delay:.15s}
+.choix .img{background:#fff;color:#120404}
+@container (min-width:700px){.plat .case{height:230px}.recap{position:sticky;top:90px}}`;
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches,P=Tenue.prototype,cc=P.connectedCallback,dess=P.dessiner,maj=P.maj;
+/* entrée en cascade quand la section arrive à l’écran */
+P.connectedCallback=function(){cc.call(this);if(calme())return;const io=new IntersectionObserver(v=>{if(!v[0].isIntersecting)return;io.disconnect();
+this.shadowRoot.querySelectorAll('.case').forEach((t,i)=>t.animate([{opacity:0,transform:'translateY(18px)'},{opacity:1,transform:'none'}],{duration:450,delay:i*60,easing:'cubic-bezier(.2,1.3,.4,1)',fill:'backwards'}))},{threshold:.1});io.observe(this)};
+/* total qui défile + tampon quand les 4 pièces sont là */
+P.dessiner=function(){const R=this.shadowRoot;if(R.querySelector('dialog')?.open)return;const avant=this.tot||0,nb=this.nb;dess.call(this);
+const c=this.choisies(),tot=Object.values(c).reduce((t,r)=>t+(+r.p.prix||0),0),n=QUATRE.filter(s=>c[s.k]).length;this.tot=tot;this.nb=n;
+if(avant!=tot&&!calme()){const t0=performance.now(),pas=t=>{const k=Math.max(0,Math.min(1,(t-t0)/900));R.querySelectorAll('[data-tot]').forEach(x=>x.textContent=eur(k<1?Math.round(avant+(tot-avant)*(1-(1-k)**3)):tot));if(k<1)requestAnimationFrame(pas)};requestAnimationFrame(pas)}};
+/* tenue surprise façon machine à sous */
+P.maj=function(neufs){maj.call(this,neufs);if(neufs.length<2||calme())return;neufs.forEach((k,i)=>{const t=this.shadowRoot.querySelector('.case.'+k),l=libres(k).filter(x=>x.p.image);if(!t||l.length<2)return;
+t.classList.remove('pose');const o=document.createElement('span');o.className='roul';t.append(o);let j=i;const tour=()=>o.innerHTML=photo(l[j++%l.length].p);tour();const h=setInterval(tour,90);
+setTimeout(()=>{clearInterval(h);o.remove();t.animate([{transform:'scale(1.12)'},{transform:'scale(.95)'},{transform:'none'}],{duration:420,easing:'ease-out'})},600+i*300)})};
 customElements.define('ma-tenue',Tenue);
 
 /* ---- Traductions ---- */
@@ -2710,7 +2772,7 @@ const page0=page;
 page=function(h){return h=='ma-tenue'?`<section class="tn-page"><h2>${br(D.titres.tenue)}</h2><p class="tn-s">Tu es le styliste. Touche une case, choisis ta pièce, règle tes tailles : ta tenue est prête.</p><ma-tenue data-mode="page"></ma-tenue>${looks()}</section>`:page0(h)};
 const menu0=drawer;
 drawer=function(mode){menu0(mode);if(mode!='menu')return;
-$('#side h4')?.insertAdjacentHTML('afterend',`<a class="mi tn-mi" href="#ma-tenue"><i>🧢</i><b>${tr('Crée ta tenue')}</b><em>${tr('Nouveau')}</em>›</a>`)};
+$('#side h4')?.insertAdjacentHTML('afterend',`<a class="mi tn-mi" href="#ma-tenue"><b>${tr('Crée ta tenue')}</b><em>${tr('Nouveau')}</em>›</a>`)};
 const draw0=draw;
 draw=function(){draw0();$('#head nav a[href="#suivi"]')?.insertAdjacentHTML('beforebegin',`<a href="#ma-tenue">${tr('Crée ta tenue')}</a>`)};
 
@@ -2721,7 +2783,7 @@ const field0=field;
 field=function(v,p,k,flat){
 if(k=='tenue'&&p.startsWith('produits.'))return `<label>${L.tenue}<select data-p="${p}">${[['','Automatique (d’après le nom)'],['tete','Casquette'],['haut','Haut'],['bas','Bas'],['pieds','Chaussures'],...SLOTS.slice(4).map(x=>[x.k,x.nom]),['non','Ne pas proposer']].map(([a,b])=>`<option value="${a}" ${a==(v||'')?'selected':''}>${b}</option>`).join('')}</select></label>`;
 return field0(v,p,k,flat)};
-TABS.push(['tenue','🧢 Crée ta tenue','titres.tenue']);GR['🏠 Accueil'].push('tenue');
+TABS.push(['tenue','Crée ta tenue','titres.tenue']);GR['Accueil'].push('tenue');
 const looks=()=>'<ma-looks></ma-looks>';
 customElements.define('ma-looks',class extends HTMLElement{
 connectedCallback(){
@@ -2749,7 +2811,7 @@ render();
 const PIED=()=>D.pied||={piedTexte:D.textes.slogan||'',instagram:'',tiktokLien:''};
 VUES();PIED();
 Object.assign(L,{vOn:'Afficher ce bloc',vEmoji:'Emoji',vTitre:'Titre',vTexte:'Phrase après le nombre',vSource:'Adresse de ton appli d’analyse (plus tard)',piedTexte:'Phrase de présentation',instagram:'Lien Instagram (https://…)',tiktokLien:'Lien TikTok (https://…)'});
-TABS.push(['vues','👀 Visiteurs en direct','vues']);GR['🏠 Accueil'].push('vues');
+TABS.push(['vues','Visiteurs en direct','vues']);GR['Accueil'].push('vues');
 const lien=(h,t,c='')=>`<a class="${c}" href="#${h}">${e(tf(t))}</a>`;
 const boutique=c=>D.menu.map(m=>lien('c-'+slug(m.nom),m.nom,c)).join('')+lien('c-tout','Tout voir',c);
 const aide=c=>[['suivi','Suivre ma commande'],['compte','Mon compte'],['panier','Panier'],['faq','F.A.Q.'],['contact','Nous contacter']].map(x=>lien(...x,c)).join('');
@@ -2863,4 +2925,27 @@ if(t.dataset.mdp=='envoyer'){const v=$('#omail').value.trim().toLowerCase();if(!
 const a=$('#m1').value;if(a.length<6)return dire('6 caractères minimum.');if(a!=$('#m2').value)return dire('Les deux mots de passe sont différents.');
 users[mail].h=await hash(a);set('users',users);mail='';location.hash='mdp-change'});
 render()}
+</script>
+<script>
+TABS.push(['photos','Photos des sections','']);GR['Accueil'].unshift('photos');
+const adminPhotos=admin;
+admin=function(){if(atab!='photos')return adminPhotos();
+const bloc=(k,t,n)=>`<div class="box"><h3>${t}</h3><p>${n}</p>${xtra(k)}</div>`;
+return `<section class="adm"><h2>Administration</h2><p class="center"><a class="btn k" href="#accueil">Voir le site</a></p>${navAdm()}${
+bloc('avis','La prochaine photo, c’est toi !','Vos photos remplacent les photos d’exemple des avis.')+
+bloc('messages','Vos messages','Captures et photos envoyées par les clients.')+
+bloc('stock','Stock','Photos du stock. Sans photo ici, les photos des produits sont affichées.')}</section>`};
+render();
+</script>
+<style>
+#app#app .tn-page>h2{font-size:clamp(46px,14vw,92px)!important;line-height:.95!important;font-style:italic;text-transform:uppercase;animation:tn-titre .8s cubic-bezier(.2,.9,.2,1) both}
+#app#app .tn-page>.tn-s{animation:tn-titre .8s .15s both}
+@keyframes tn-titre{from{opacity:0;translate:0 40px;clip-path:inset(0 0 100% 0)}to{clip-path:inset(-20% -10%)}}
+html body #app#app :is(.tn-page,#tenue){background:radial-gradient(90% 420px at 50% 0,color-mix(in srgb,var(--a) 24%,transparent),transparent),#0e0e0e!important}
+#app#app .tn-lien{padding:13px 24px;border:1.5px solid #ffffff59;border-radius:30px;text-decoration:none}
+@media(prefers-reduced-motion:reduce){#app .tn-page>*{animation:none!important}}
+</style>
+<style>.emo:empty,.g-ico:empty,.hot>span:empty{display:none}</style>
+<script>
+if(!D.sansEmoji){const rx=/ ?[\u{1F300}-\u{1FAFF}\u2699\u2753\u270F\u23F3\u2B50\u2705\u26A1\u2728]\uFE0F?/gu,net=o=>{for(const k in o){const v=o[k];if(typeof v=='string'){const w=v.replace(rx,'');if(w!=v)o[k]=w.trim()}else if(v&&typeof v=='object')net(v)}};net(D);D.sansEmoji=1;save();render()}
 </script>
