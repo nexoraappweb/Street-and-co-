@@ -134,7 +134,18 @@ const read=()=>Object.fromEntries([['nom','#nom2'],['tel','#tel'],['adr','#adr']
 const waLink=m=>'https://wa.me/'+D.general.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(m);
 const steps=()=>`<div class="steps">${['Confirmée','Préparation','Expédiée','Livrée'].map((x,k)=>`<span class="${k<2?'on':''}">${x}</span>`).join('')}</div>`;
 const cadeauOk=()=>{const g=D.panier,eu=+(g.montantCadeau??150),but=eu>0?eu:+g.articlesPourCadeau;return !!g.cadeau&&but>0&&cart.length>0&&(eu>0?sum():cart.length)>=but};
-const recap=()=>`<p class="tl">Sous-total <b>${eur(sum())}</b></p>${off?`<p class="tl">Remise ${off} % <b>-${eur(sum()*off/100)}</b></p>`:''}${cadeauOk()?`<p class="tl">🎁 ${e(D.panier.cadeau)} <b>Offert</b></p>`:''}<h3 class="tl">Total <span>${eur(total())}</span></h3>`;
+/* Couleur de l’article offert, choisie par le client */
+let kdoC=get('kdoC','');
+const couleursKdo=()=>(D.panier.couleurs||[]).filter(c=>c.nom?.trim());
+const choixKdo=()=>{const l=couleursKdo();return l.length==1?l[0]:l.find(c=>c.nom==kdoC)};
+const nomKdo=()=>D.panier.cadeau+(choixKdo()?' – couleur '+choixKdo().nom:'');
+const kdoChoix=()=>{const l=couleursKdo(),s=choixKdo();return l.length?`<div class="kc"><p>Choisis ta couleur</p><div class="kc-l" role="radiogroup" aria-label="Couleur">${l.map(c=>`<button type="button" role="radio" aria-checked="${c==s}" data-kc="${e(c.nom)}" class="${c==s?'on':''}"><i style="background:${e(c.teinte)}">${c.image?media(c.image):''}</i><span>${e(c.nom)}</span></button>`).join('')}</div></div>`:''};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-kc]');if(!b)return;kdoC=b.dataset.kc;set('kdoC',kdoC);
+/* mise à jour sur place : le formulaire de commande déjà rempli n’est pas effacé */
+$$('[data-kc]').forEach(n=>{const on=n.dataset.kc==kdoC;n.classList.toggle('on',on);n.setAttribute('aria-checked',on)});
+const img=choixKdo()?.image||D.panier.offert?.image;$$('.gift.ok .g-ico').forEach(n=>n.innerHTML=img?media(img):'🎁');
+if($('#err'))$('#err').textContent=''});
+const recap=()=>`<p class="tl">Sous-total <b>${eur(sum())}</b></p>${off?`<p class="tl">Remise ${off} % <b>-${eur(sum()*off/100)}</b></p>`:''}${cadeauOk()?`<p class="tl">🎁 ${e(D.panier.cadeau)} <b>Offert</b></p>${kdoChoix()}`:''}<h3 class="tl">Total <span>${eur(total())}</span></h3>`;
 function cartHTML(){
 if(!cart.length)return '<p class="center">Ton panier est vide.</p><p class="center"><a class="btn" href="#c-tout">Découvrir la boutique</a></p>';
 const g=D.panier,left=g.articlesPourCadeau-cart.length;
@@ -178,7 +189,7 @@ sec('affiche',list('affiche'))+
 sec('avis',title('avis')+`<p class="center"><span class="st">★★★★★</span> <b>${e(X.preuve)}</b><br>${e(T.noteAvis)}</p><div class="row">${D.avis.map(a=>`<div class="card rev">${pic(a.image,'Photo client')}<div><span class="st">★★★★★</span><p>${e(a.texte)}</p><b>${e(a.auteur)}</b></div></div>`).join('')}</div>`)+
 sec('saisons',title('saisons')+`<div class="grid">${D.saisons.map(x=>`<div>${pic(x.image,x.nom)}<h3>${e(x.nom)}</h3><p>${e(x.texte)}</p><a class="btn" href="#c-${slug(D.menu[1]?.nom)}">Voir la collection</a></div>`).join('')}</div>`)+
 sec('histoire',`<div class="grid">${pic(D.histoire.image,'Votre photo')}<div><h2>${br(D.histoire.titre)}</h2><p>${e(D.histoire.texte)}</p>${all}</div></div>`)+
-sec('marques',title('marques')+`<div class="grid two">${D.marques.map(m=>{const l=D.produits.filter(p=>p.marque==m.nom);return `<a class="mq" href="#c-${slug(m.nom)}"><div><em>${e(m.nom)}</em><small>${l.length} modèles</small>${(m.image?[m]:l.filter(p=>p.image).slice(0,3)).map(p=>media(p.image)).join('')}</div><h3>Collection ${e(m.nom)}</h3><u>Découvrir la collection →</u></a>`}).join('')}</div>`)+
+sec('marques',title('marques')+`<div class="grid two">${D.marques.slice(0,4).map(m=>{const l=D.produits.filter(p=>p.marque==m.nom);return `<a class="mq" href="#c-${slug(m.nom)}"><div><em>${e(m.nom)}</em><small>${l.length} modèles</small>${(m.image?[m]:l.filter(p=>p.image).slice(0,3)).map(p=>media(p.image)).join('')}</div><h3>Collection ${e(m.nom)}</h3><u>Découvrir la collection →</u></a>`}).join('')}</div>`)+
 sec('manifeste',`<p>${e(D.manifeste.surtitre)}</p><h2 class="huge"><span class="br">${e(D.general.nom.split(' ')[0])}</span> ${e(D.general.nom.split(' ').slice(1).join(' '))}</h2><p>${e(D.manifeste.texte)}</p>${all}`,'reveal center')+
 sec('membre',`<h2>${br(D.membre.titre)}</h2><p>${e(D.membre.texte)}</p><a class="btn" href="#compte">Créer un compte</a><a class="btn line" href="#compte">Se connecter</a>`,'reveal center')+
 sec('newsletter',`<div class="env">✉</div>${title('newsletter')}<div class="news"><input type="email" placeholder="Entrez votre email"><button data-act="news">S’inscrire</button></div>`)+
@@ -246,10 +257,11 @@ if(a=='copy'){navigator.clipboard?.writeText(D.panier.code);t.textContent='Code 
 if(a=='code'){const v=t.previousElementSibling.value.trim().toUpperCase();off=codeActif()&&v==D.panier.code.toUpperCase()?D.panier.remisePourcent:0;cmsg=off?'Code appliqué.':'Code non reconnu.';refresh()}
 if(a=='buy'&&cart.length){$('#side').classList.remove('on');location.hash='commande'}
 if(a=='confirm'||a=='wacmd'){const c=read();if(!cart.length||Object.values(c).some(v=>!v)){$('#err').textContent='Remplis tous les champs.';return}
+if(cadeauOk()&&couleursKdo().length&&!choixKdo()){$('#err').textContent='Choisis la couleur de ton cadeau.';return}
 const who=users[me]?me:'invite';users[who]||={nom:'Invité',adr:'',cmd:[]};
-const o={num:'CMD'+String(Date.now()).slice(-6),date:new Date().toLocaleDateString('fr'),liste:lines().map(l=>`${l.n} × ${D.produits[l.i]?.nom} ${l.t}`).join(', ')+(cadeauOk()?', 🎁 '+D.panier.cadeau+' (offert)':''),total:total()};
+const o={num:'CMD'+String(Date.now()).slice(-6),date:new Date().toLocaleDateString('fr'),liste:lines().map(l=>`${l.n} × ${D.produits[l.i]?.nom} ${l.t}`).join(', ')+(cadeauOk()?', 🎁 '+nomKdo()+' (offert)':''),total:total()};
 if(a=='wacmd')window.open(waLink(`Commande ${o.num}\n${o.liste}\nTotal : ${eur(o.total)}\n${c.nom}, ${c.tel}\n${c.adr}, ${c.cp} ${c.ville}`),'_blank');
-users[who].cmd.unshift(o);if(who==me)Object.assign(users[me],c);set('users',users);last=o.num;cart=[];sz=[];off=0;cmsg='';saveCart();location.hash='merci'}
+users[who].cmd.unshift(o);if(who==me)Object.assign(users[me],c);set('users',users);last=o.num;cart=[];sz=[];off=0;cmsg='';kdoC='';set('kdoC','');saveCart();location.hash='merci'}
 if(a=='track'){const c=Object.values(users).flatMap(u=>u.cmd).find(c=>c.num==$('#num').value.trim().toUpperCase());$('#found').innerHTML=c?`<p><b>${e(c.num)}</b> du ${e(c.date)} : ${e(c.liste)}</p>${steps()}`:'Commande introuvable sur cet appareil.'}
 if(a=='send'){const m=$('#mes').value.trim(),er=$('#err');if(!m)er.textContent='Écris ton message.';else if(!D.general.whatsapp)er.textContent='Envoi pas encore disponible.';else window.open(waLink(`${$('#nom2').value} (${$('#mail').value}) : ${m}`),'_blank')}
 if(a=='up'||a=='in'){const m=$('#mail').value.trim().toLowerCase(),pw=$('#mdp').value,nom=$('#nom').value.trim();
@@ -1029,6 +1041,14 @@ body.prod .float{display:none}
 .conf{position:fixed;top:0;width:8px;height:13px;border-radius:2px;z-index:80;pointer-events:none}
 .buybar .bl{position:absolute;left:0;top:0;height:4px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#ff7a18,#ff2d8d)}
 .buybar .bl.ok{background:#16a34a}
+/* Couleur de l’article offert */
+.kc{margin:2px 0 12px}.kc p{font-weight:700;font-size:13px;margin-bottom:6px}
+.kc-l{display:flex;flex-wrap:wrap;gap:8px}
+.kc button{display:flex;align-items:center;gap:8px;margin:0;padding:6px 14px 6px 6px;background:var(--card);color:var(--tx);border:2px solid #8885;text-transform:none;letter-spacing:0}
+.kc button.on{border-color:var(--a)}.kc button.on span:after{content:' ✓';color:var(--a)}
+.kc i{flex:none;width:30px;height:30px;border-radius:50%;overflow:hidden;border:1px solid #0003}
+.kc i>*{width:100%;height:100%;object-fit:cover!important}
+.adm input[type=color]{height:48px;padding:6px 10px;cursor:pointer}
 /* Pages de texte */
 .txt{padding-top:18px}.txt .pile,.txt>.intro{max-width:640px;margin:0 auto}
 .txt h2,.pg2 h2{font-size:24px;margin-bottom:12px}
@@ -1153,7 +1173,7 @@ const FAQ=[
 const DESC={'Chaussures':'Une paire streetwear facile à porter tous les jours, avec un jean, un cargo ou un jogging.','Doudounes & Vestes':'La pièce à enfiler par-dessus ta tenue quand les températures baissent.','Vêtements':'Un basique à porter seul ou en superposition.','Lacets & Chaussettes':'Le détail qui termine la tenue.'};
 
 function remplir(){
-D.infos={...INFOS,...D.infos};D.pagesTxt={...TXT,...D.pagesTxt};D.panier.offert??={image:''};D.panier.montantCadeau??=150;
+D.infos={...INFOS,...D.infos};D.pagesTxt={...TXT,...D.pagesTxt};D.panier.offert??={image:''};D.panier.couleurs??=[];D.panier.montantCadeau??=150;
 D.produits.forEach(p=>{if(p.description=='Décrivez votre produit ici.')p.description=DESC[p.categorie]||'Un article de notre sélection streetwear.'});
 if(D.rempli)return;D.rempli=1;
 D.pages.forEach(g=>{const k=slug(g.nom);if(PAGES[k]&&(!g.contenu||g.contenu=='Texte à compléter.'))g.contenu=PAGES[k]});
@@ -1216,6 +1236,8 @@ Object.entries({
 'Dans ton panier : {a} sur {b}':'In your cart: {a} of {b}|En tu cesta: {a} de {b}|Im Warenkorb: {a} von {b}|Nel carrello: {a} su {b}|In je winkelwagen: {a} van {b}|No carrinho: {a} de {b}|في سلتك: {a} من {b}',
 'Tout lire':'Read all|Leer todo|Alles lesen|Leggi tutto|Alles lezen|Ler tudo|اقرأ الكل',
 'Offert':'Free|Gratis|Gratis|In omaggio|Gratis|Grátis|مجاناً',
+'Choisis ta couleur':'Choose your colour|Elige tu color|Wähle deine Farbe|Scegli il colore|Kies je kleur|Escolhe a tua cor|اختر لونك',
+'Choisis la couleur de ton cadeau.':'Choose the colour of your free gift.|Elige el color de tu regalo.|Wähle die Farbe deines Geschenks.|Scegli il colore del tuo regalo.|Kies de kleur van je cadeau.|Escolhe a cor da tua oferta.|اختر لون هديتك.',
 'Renoncer au contrat ici':'Withdraw from the contract here|Desistir del contrato aquí|Vertrag hier widerrufen|Recedi dal contratto qui|Herroep de overeenkomst hier|Rescindir o contrato aqui|التراجع عن العقد هنا'
 }).forEach(([k,v])=>TRAD[norm(k)]=v.split('|'));
 
@@ -1223,7 +1245,7 @@ barre=function(prix){const c=etatCadeau();if(!c)return '';
 const plus=prix==null?0:c.euro?prix:1,ok=c.v>=c.but,x=e(trad(D.panier.cadeau)),f=n=>c.euro?eur(n):n;
 const apres=Math.min(100,(c.v+plus)/c.but*100),reste=Math.round((c.but-c.v-plus)*100)/100;
 const t=ok?tf('🎁 {x} débloqué',{x}):plus?(reste<=0?tf('Cet article débloque : {x}',{x}):c.euro?tf('Avec cet article, plus que {n} pour : {x}',{n:eur(reste),x}):reste?tf('Plus que {n} article(s) pour : {x}',{n:reste,x}):''):c.euro?tf('Plus que {n} pour : {x}',{n:eur(c.but-c.v),x}):tf('Plus que {n} article(s) pour : {x}',{n:c.but-c.v,x});
-const img=D.panier.offert?.image,de=Math.min(kdoAvant,c.p);
+const img=ok&&choixKdo()?.image||D.panier.offert?.image,de=Math.min(kdoAvant,c.p);
 return `<div class="gift${ok?' ok':''}"><div class="g-top"><span class="g-ico">${img?media(img):'🎁'}</span><span class="g-txt"><b>${t}</b><small>${tf('Dans ton panier : {a} sur {b}',{a:f(c.v),b:f(c.but)})}</small></span><span class="g-pct">${Math.floor(prix==null?c.p:apres)}%</span></div><div class="g-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.floor(c.p)}">${plus&&!ok?`<i class="g-sim" style="--w:${apres}%;--de:${c.p}%"></i>`:''}<i class="g-fill" style="--w:${c.p}%;--de:${de}%"></i></div><div class="g-ech"><span>${f(0)}</span><span>🎁 ${f(c.but)}</span></div></div>`};
 const panier1=cartHTML;cartHTML=function(){const h=panier1();return cart.length?h:barre()+h};
 
@@ -1268,17 +1290,19 @@ if(ev.target.closest('[data-scroll="avis-produit"]')){const a=$('#avis-produit')
 
 /* ================= Admin ================= */
 Object.assign(L,{infos:'Ces infos remplissent automatiquement tes pages',societe:'Nom de l’entreprise (ou ton nom et prénom)',forme:'Statut (auto-entrepreneur, SAS… avec capital si société)',siret:'SIRET (et RCS si inscrit)',tva:'N° de TVA, ou « TVA non applicable, art. 293 B du CGI »',responsable:'Responsable de la publication',hebergeur:'Hébergeur du site (nom, adresse, téléphone)',zone:'Zones livrées',delai_livraison:'Délai de livraison (ex : 3 à 5 jours ouvrés)',frais_livraison:'Frais de livraison',paiement:'Moyens de paiement acceptés',retour_jours:'Jours pour se rétracter (14 minimum)',frais_retour:'Frais de retour',mediateur:'Médiateur de la consommation (nom et site)',
-pagesTxt:'Petits textes des pages',fiche_livraison:'Fiche produit : bloc « Livraison »',fiche_retours:'Fiche produit : bloc « Retours »',guide_chaussures:'Guide des tailles : chaussures',guide_vetements:'Guide des tailles : vêtements',intro_contact:'Page Contact',intro_suivi:'Page Suivre ma commande',intro_retractation:'Page Renoncer au contrat',vide_categorie:'Catégorie sans produit',offert:'Photo de l’article offert'});
-TABS.splice(1,0,['cadeau','🎁 Article offert','panier.cadeau panier.montantCadeau panier.articlesPourCadeau panier.offert.image'],['infos','🏢 Mes infos','infos'],['textes','📝 Textes','pagesTxt']);
+pagesTxt:'Petits textes des pages',fiche_livraison:'Fiche produit : bloc « Livraison »',fiche_retours:'Fiche produit : bloc « Retours »',guide_chaussures:'Guide des tailles : chaussures',guide_vetements:'Guide des tailles : vêtements',intro_contact:'Page Contact',intro_suivi:'Page Suivre ma commande',intro_retractation:'Page Renoncer au contrat',vide_categorie:'Catégorie sans produit',offert:'Photo de l’article offert',couleurs:'Couleurs au choix pour le client',teinte:'Couleur de la pastille'});
+NEW['panier.couleurs']={nom:'Nouvelle couleur',teinte:'#111111',image:''};
+TABS.splice(1,0,['cadeau','🎁 Article offert','panier.cadeau panier.montantCadeau panier.articlesPourCadeau panier.offert.image panier.couleurs'],['infos','🏢 Mes infos','infos'],['textes','📝 Textes','pagesTxt']);
 const field3=field;
 field=function(v,p,k,flat){
+if(k=='teinte')return `<label>${e(L[k])}<input type="color" data-p="${p}" value="${e(v)}"></label>`;
 if(/^(fiche_|guide_|intro_|vide_)/.test(k))return `<label>${e(L[k]||k)}<textarea rows="4" data-p="${p}">${e(v)}</textarea></label>`;
 const h=field3(v,p,k,flat);return k=='contenu'?h.replace('<textarea ','<textarea rows="14" '):h};
 const admin2=admin;
 admin=function(){const h=admin2();let n='';
 if(atab=='infos'){const m=Object.keys(INFOS).filter(k=>!val(k));n=m.length?`<p>⚠️ Il reste <b>${m.length}</b> info(s) à remplir : ${m.map(k=>e(INFO_L[k])).join(', ')}.</p>`:'<p>✅ Toutes les infos sont remplies.</p>'}
 if(atab=='faq'||atab=='textes')n='<p>Astuces : « ## Titre » crée un bloc repliable, « - » une puce. {email}, {delai_livraison}, {retour_jours}, {seuil}, {cadeau}… sont remplacés par tes infos.</p>';
-if(atab=='cadeau')n='<p>Montant à atteindre dans le panier. Mets 0 pour compter le nombre d’articles à la place.</p>';
+if(atab=='cadeau')n='<p>Montant à atteindre dans le panier. Mets 0 pour compter le nombre d’articles à la place.</p><p>Couleurs : en bas, touche « + Ajouter » pour chaque couleur (nom, pastille et photo si tu veux). Sans couleur, aucun choix n’est demandé au client.</p>';
 return n?h.replace('<div class="box">',()=>'<div class="box">'+n):h};
 
 /* ================= Après affichage ================= */
@@ -1540,8 +1564,8 @@ render();
 /* Images entières et centrées */
 .col .pic:has(img,video){aspect-ratio:auto!important;height:auto!important}
 .col .pic img,.col .pic video{position:static!important;display:block;width:100%!important;height:auto!important;margin:0 auto}
-.sai>a>img,.sai>a>video{position:static!important;display:block;width:100%!important;height:auto!important}
-.sai>a:has(>img,>video){display:block;min-height:0!important;height:auto!important}
+.sai>a>img,.sai>a>video{position:static!important;display:block;width:100%!important;height:auto!important;max-height:46vh}
+.sai>a:has(>img,>video){display:block;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important}
 .sai>a:has(>img,>video)>span{display:block;padding:16px 20px 20px!important;background:#0d0b0c!important;color:#fff}
 </style>
 <style>
