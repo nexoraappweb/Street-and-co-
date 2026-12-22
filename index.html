@@ -77,8 +77,8 @@ general:{nom:'MA MARQUE',logo:'',couleur:'#E50F2A',whatsapp:'',copyright:'© Ma 
 menu:['Chaussures','Doudounes & Vestes','Vêtements','Lacets & Chaussettes','Suivre ma commande','FAQ'],
 bandeau:['Livraison rapide','Paiement sécurisé','Support 7j/7','Satisfait ou remboursé'],
 bannieres:[{badge:'Offre de Noël 🎄',haut:'Jusqu’à',grand:'-30 %',bas:'sur tout le site',bouton:'J’en profite',finOffre:'2026-12-31T23:59',image:''},{badge:'Nouveautés',haut:'Code NOEL10',grand:'-10 %',bas:'sur les sneakers',bouton:'Découvrir',finOffre:'2026-12-31T23:59',image:''}],
-produits:[P('Sneaker Nuage','Marque A',84.9,129.9),P('Sneaker Rétro','Marque A',79.9,119.9),P('Runner Urbain','Marque B',89.9,139.9),P('Doudoune Polaire','Marque B',149.9,199.9,'Doudounes & Vestes','S,M,L,XL'),P('Veste Imperméable','Marque C',69.9,99.9,'Doudounes & Vestes','S,M,L,XL'),P('Sweat Basique','Marque C',49.9,69.9,'Vêtements','S,M,L,XL'),P('Chaussettes','Marque A',12.9,0,'Lacets & Chaussettes','')],
-titres:{meilleures:'Nos best-sellers',videos:'Vu sur TikTok',collections:'Nos collections',sneakers:'Nos sneakers',affiche:'Nos coups de cœur',avis:'La prochaine photo, c’est toi !',noteAvis:'Les avis de nos clients',saisons:'À chaque saison sa collection',marques:'Nos marques',newsletter:'Soyez au courant de nos promotions !'},
+produits:[P('Sneaker Nuage','Marque A',84.9,129.9),P('Sneaker Rétro','Marque A',79.9,119.9),P('Runner Urbain','Marque B',89.9,139.9),P('Doudoune Polaire','Marque B',149.9,199.9,'Doudounes & Vestes','S,M,L,XL'),P('Veste Imperméable','Marque C',69.9,99.9,'Doudounes & Vestes','S,M,L,XL'),P('Sweat Basique','Marque C',49.9,69.9,'Vêtements','S,M,L,XL'),P('Chaussettes','Marque A',12.9,0,'Lacets & Chaussettes',''),{...P('Casquette Logo','Marque A',24.9,34.9,'Vêtements','Unique'),bestseller:false,alaffiche:false},{...P('Pantalon Cargo','Marque B',59.9,79.9,'Vêtements','S,M,L,XL'),bestseller:false,alaffiche:false}],
+titres:{meilleures:'Nos best-sellers',videos:'Vu sur TikTok',collections:'Nos collections',sneakers:'Nos sneakers',affiche:'Nos coups de cœur',tenue:'Crée ta tenue',avis:'La prochaine photo, c’est toi !',noteAvis:'Les avis de nos clients',saisons:'À chaque saison sa collection',marques:'Nos marques',newsletter:'Soyez au courant de nos promotions !'},
 videos:[C('Déballage 1'),C('Déballage 2'),C('Déballage 3'),C('Déballage 4')],
 collections:[C('Chaussures'),C('Doudounes & Vestes'),C('Vêtements')],
 saisons:[{nom:'Prêts pour l’hiver',texte:'Le chaud sans sacrifier le style.',image:''},{nom:'La veste qui fait la tenue',texte:'Les pièces légères de mi-saison.',image:''}],
@@ -89,7 +89,7 @@ marques:[C('Marque A'),C('Marque B'),C('Marque C'),C('Marque D')],
 membre:{titre:'Rejoins le club',texte:'Crée ton compte pour suivre tes commandes.'},
 piedDePage:['Contact','Mentions légales','CGV','Confidentialité','Livraison','Remboursement'],
 panier:{articlesPourCadeau:2,cadeau:'Chaussettes offertes',code:'NOEL10',remisePourcent:10},
-sections:{bandeau:true,bannieres:true,meilleures:true,videos:true,collections:true,sneakers:true,affiche:true,avis:true,saisons:true,histoire:true,marques:true,manifeste:true,membre:true,newsletter:true,popup:true}
+sections:{tenue:true,bandeau:true,bannieres:true,meilleures:true,videos:true,collections:true,sneakers:true,affiche:true,avis:true,saisons:true,histoire:true,marques:true,manifeste:true,membre:true,newsletter:true,popup:true}
 };
 Object.assign(DEF,{textes:{slogan:'Lifestyle, sneakers & streetwear.',tiktok:'@ma_marque',sousTikTok:'Unboxings et réactions honnêtes. Sans filtre.',choisis:'Choisis ta marque',preuve:'Votre note clients'},
 menu:['Chaussures','Doudounes & Vestes','Vêtements','Lacets & Chaussettes'].map((nom,i)=>({nom,sous:i<3?['Marque A','Marque B','Marque C']:[]})),
@@ -101,6 +101,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return
 const set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
 Object.assign(DEF,{extras:{},adj:{},ordre:['bannieres','meilleures','videos','collections','sneakers','affiche','avis','saisons','histoire','marques','manifeste','membre','newsletter']});
 let D={...structuredClone(DEF),...get('site',{})},cart=get('cart',[]),users=get('users',{}),me=get('me',null),tab='',sz=get('sz',[]),sort='',slide=0,off=0,msg='';
+D.titres.tenue??='Crée ta tenue';D.sections.tenue??=true;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const e=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const eur=n=>Number(n).toFixed(2).replace('.',',')+' €';
@@ -185,6 +186,7 @@ return `${title('affiche')}<p class="cdc-s">Les pièces qu’on a envie de porte
 return (D.sections.bandeau?`<div class="tick"><div>${(D.bandeau.map(e).join(' • ')+' • ').repeat(6)}</div></div>`:'')+
 sec('bannieres',D.bannieres.map((b,i)=>`<div class="slide ${i==slide?'on':''}" >${b.image?`<div class="bgm">${media(b.image)}</div>`:''}<div class="bf"><span class="xm">${e(b.badge)}</span><h3>${e(b.haut)}</h3><div class="big">${e(b.grand)}</div><h3>${e(b.bas)}</h3></div><p class="cd">Fin dans <span data-end="${e(b.finOffre)}"></span></p><button data-go="meilleures">${e(b.bouton)} →</button><p class="proof"><span class="st">★★★★★</span> ${e(X.preuve)}</p></div>`).join(''),'hero')+
 sec('meilleures',list('meilleures'))+
+sec('tenue',`${title('tenue')}<p class="tn-s">De la casquette aux sneakers : choisis chaque pièce et ajoute toute ta tenue au panier en une fois.</p><ma-tenue></ma-tenue><p class="center"><a class="tn-lien" href="#ma-tenue">Voir des idées de tenues</a></p>`)+
 sec('videos',`<p class="center"><b>${e(X.tiktok)}</b></p>${title('videos')}<p class="center">${e(X.sousTikTok)}</p><div class="row">${D.videos.map(v=>`<div class="tt"><span>● Vu sur TikTok</span>${v.video||v.image?`<div class="tall clip">${media(v.video||v.image).replace('<video','<video controls')}</div>`:pic('','▶','tall')}<a class="btn" href="#c-tout">${e(v.nom)}</a></div>`).join('')}</div><p class="center"><button class="k follow">Suis-nous ${e(X.tiktok)}</button></p>`)+
 sec('collections',title('collections')+`<div class="grid">${D.collections.map(c=>`<a class="col" href="#c-${slug(c.nom)}">${pic(c.image,'')}<span class="br">${e(c.nom)}</span></a>`).join('')}</div>`)+
 sec('sneakers',title('sneakers')+`<div class="tabs">${brands.map(b=>`<button data-tab="${e(b)}" class="${b==tab?'on':''}">${e(b)}</button>`).join('')}</div>`+row(D.produits.filter(p=>p.marque==tab&&p.categorie=='Chaussures').map(card).join(''))+`<p class="center"><a class="btn k" href="#c-chaussures-${slug(tab)}">Voir plus</a></p>`)+
@@ -216,7 +218,7 @@ if(typeof v=='object'){const h=Object.entries(v).map(([n,x])=>field(x,p+'.'+n,n)
 if(typeof v=='boolean')return `<label><input type="checkbox" data-p="${p}" ${v?'checked':''}> ${e(lab)}</label>`;
 if(/^(image2?|logo|video|media)$/.test(k)){const id=e(key(v)),a=D.adj[key(v)]||{},r=(n,t,max,val,min=0,step=1)=>`<label>${t}<input type="range" min="${min}" max="${max}" step="${step}" value="${val}" data-a="${id}" data-n="${n}"></label>`;
 return `<label>${e(L[k]||'Photo / vidéo')}</label>${v?`<div class="pv">${media(v)}</div>`:''}<label class="btn k">${v?'Remplacer':'+ Ajouter un fichier'}<input type="file" hidden accept="${k=='logo'?'image/*':'image/*,video/*'}" data-f="${p}"></label>${v?`<button data-clear="${p}">Retirer</button>${k=='logo'?'':r('z','Zoom',3,a.z||1,1,.05)+r('x','Cadrage gauche / droite',100,a.x??50)+r('y','Cadrage haut / bas',100,a.y??50)+`<label><input type="checkbox" data-a="${id}" data-n="f" ${a.f?'checked':''}> Afficher en entier</label>`}`:''}`}
-return `<label>${e(lab)}${/^(contenu|texte|reponse|description)$/.test(k)?`<textarea data-p="${p}">${e(v)}</textarea>`:`<input data-p="${p}" value="${e(v)}" ${typeof v=='number'?'type="number" step="any"':`type="${k=='couleur'?'color':k=='finOffre'?'datetime-local':'text'}"`}>`}</label>`}
+return `<label>${e(lab)}${/^(contenu|texte|reponse|description)$/.test(k)?`<textarea data-p="${p}">${e(v)}</textarea>`:`<input data-p="${p}" value="${e(v)}" ${typeof v=='number'?'type="number" step="any"':`type="${/^(couleur|fondTenue)$/.test(k)?'color':k=='finOffre'?'datetime-local':'text'}"`}>`}</label>`}
 const norme=k=>{const l=D.extras[k]||=[];l.forEach((a,i)=>{if(k=='stock'&&!('lien'in a))l[i]={media:a.media,lien:a.texte||'',url:''};if(k=='messages'&&!('pays'in a))l[i]={media:a.media,nom:'',pays:'',texte:a.texte||''};if(k=='commandes'&&!('pays'in a)){const[n,p]=(a.texte||'').split(',');l[i]={media:a.media,nom:(n||'').trim(),pays:(p||'').trim(),date:''}}});return l};
 const xtra=k=>`<h4>Photos et vidéos ajoutées à la section</h4><label class="btn">+ Ajouter des fichiers<input type="file" hidden multiple accept="image/*,video/*" data-x="${k}"></label>${items(norme(k),'extras.'+k,'Média')}`;
 function admin(){const[k,,paths]=TABS.find(t=>t[0]==atab),home=D.ordre.includes(k);
@@ -1743,6 +1745,10 @@ admin=function(){const h=adminV();return atab!='fiche'?h:h.replace('<h3>Messages
 render();
 </script>
 <script>
+let vuesOk=false;
+function VUES(){return D.vues||={vOn:true,vEmoji:'🔥',vTitre:'Sneaker très tendance en ce moment',vTexte:'personnes regardent cet article',vSource:''}}
+</script>
+<script>
 (()=>{
 // À REMPLIR avec TES fichiers
 const VIDEOS=[],PHOTOS=[],MESSAGES=[],STOCK=[],COLIS=[]; // COLIS : {img,nom,pays,quand}
@@ -1779,7 +1785,7 @@ select{width:100%;padding:12px;border:1.5px solid var(--tx);border-radius:12px;b
 .steps{padding:14px 4px;margin:12px 0}.steps .three{margin:0;position:relative}.steps .three:before,.steps .three:after{content:'';position:absolute;top:17px;left:17%;width:66%;height:2px;background:#ddd}.steps .three:after{background:var(--a);animation:ln 4s infinite}@keyframes ln{from{width:0}70%,to{width:66%}}
 .steps i{position:relative;z-index:1;display:grid;place-items:center;width:36px;height:36px;margin:0 auto 5px;border:1.5px solid var(--a);border-radius:50%;background:#fff;font-style:normal;animation:st 4s infinite}.steps div div:nth-child(2) i{animation-delay:1.3s}.steps div div:nth-child(3) i{animation-delay:2.6s}@keyframes st{0%,30%{background:var(--a);transform:scale(1.12)}}
 details{border-bottom:1px solid #ddd;padding:15px 0;font-weight:700}summary{list-style:none;display:flex;justify-content:space-between}summary:after{content:'+'}
-.sec{text-align:center;margin-top:28px}.sec h2{font-size:25px;margin-bottom:4px}.sec .row{margin-top:14px;padding-left:12px;text-align:left}
+.box.noir{background:#0d0d0d!important;color:#fff}.box.noir h2,.box.noir .sm{color:#fff!important}.box.noir .card{color:#111}.duo{display:block;width:100%;margin:10px 0 0;padding:12px;border:2px dashed currentColor;border-radius:18px;background:none;color:inherit;font:inherit;cursor:pointer}.duo span{display:block;font-size:12px}.sec{text-align:center;margin-top:28px}.sec h2{font-size:25px;margin-bottom:4px}.sec .row{margin-top:14px;padding-left:12px;text-align:left}
 .tk{text-shadow:-2px 0 #25f4ee,2px 0 #fe2c55}
 .vid{position:relative;width:132px;height:230px;border-radius:12px;overflow:hidden}.tag{position:absolute;top:7px;left:7px;background:#000c;color:#fff;border-radius:20px;padding:2px 7px;font-size:9px;font-weight:700}.vid .pill{position:absolute;bottom:8px;left:8px;right:8px;text-align:center}
 .ph{display:grid;place-items:center;width:100%;height:100%;background:linear-gradient(145deg,#e7ddd5,#cbbbb0);font-size:30px;color:#111;text-align:center}
@@ -1821,6 +1827,7 @@ function hote(nom,h){let n=hotes[nom];
    setInterval(()=>defile(rt),30)}
   if(n.last!==h){n.shadowRoot.innerHTML=`<style>${CSS}.box.noir{background:#0d0d0d!important;color:#fff}.box.noir h2,.box.noir .sm{color:#fff!important}.box.noir .card{color:#111}</style><div class="w">${h}</div><dialog></dialog>`;n.last=h}
   return n}
+function boxesAcc(){const t=document.createElement('template');t.innerHTML=boxes();const[m,c]=t.content.children;m.querySelector(':scope>.pill')?.remove();c.querySelector(':scope>.pill')?.remove();c.classList.add('noir');return m.outerHTML+c.outerHTML}
 function accueil(){const app=document.querySelector('#app');if(!['','#accueil'].includes(location.hash)||!app)return;
   const t=document.createElement('template');t.innerHTML=boxes();const[m,c]=t.content.children;
   m.querySelector(':scope>.pill')?.remove();c.querySelector(':scope>.pill')?.remove();c.classList.add('noir');
@@ -1840,20 +1847,23 @@ function html(i,x){
 <h1 class="t">${e(a)}${b?` - <em>${e(b)}</em>`:''}</h1><b class="red" style="font-size:21px">${eur(x.prix)}</b> ${x.ancien>x.prix?`<s class="sm">${eur(x.ancien)}</s> <span class="pill">VOUS ÉCONOMISEZ ${eur(x.ancien-x.prix)}</span>`:''}
 <div class="sm" style="margin:8px 0"><b>${note}/5</b> <span class="star">★★★★★</span> | ${av.length} avis</div>
 <div class="flex sm"><span><b>Coloris :</b> ${e(x.coloris||b||'')}</span><span>${vars.length} coloris</span></div><div class="row">${vars.map(([p,k])=>`<button class="th ${k==i?'on':''}" data-var="${k}">${p.image?media(p.image):'👟'}</button>`).join('')}</div>
-<div class="hot"><span>🔥</span><div><div class="t red">Sneaker très tendance en ce moment</div><i class="dot"></i><b id="n">${views}</b> personnes regardent cet article (exemple)</div></div>
+${VUES().vOn?`<div class="hot"><span>${e(VUES().vEmoji)}</span><div><div class="t red">${e(VUES().vTitre)}</div><i class="dot"></i><b id="n">${views}</b> ${e(VUES().vTexte)}<span id="ex">${vuesOk?'':' (exemple)'}</span></div></div>`:''}
 ${sizes.length?`<div class="flex"><b class="t">Taille : <span id="tv">${e(size||'—')}</span></b><button data-do="guide" style="border:0;background:none;text-decoration:underline;font-size:11px">📏 Guide des tailles</button></div>${sel}<div class="soft"><b>Ça taille comment ?</b> Taille petit : prends une pointure au-dessus.<br><b>Entre deux pointures ?</b> Prends la plus grande.<br><b>Je peux échanger ?</b> Oui, tu as 14 jours pour retourner.</div>`:''}
-${add}<div class="card" style="padding:8px;text-align:center;font-size:11px;margin:12px 0"><span style="background:#ffa8cd;border-radius:4px;padding:2px 6px"><b>Klarna</b></span> Paiement en 3 ou 4 fois (bientôt)</div><div class="sm" style="text-align:center">PAIEMENT EXPRESS</div><div class="apple"> Pay <small>· bientôt</small></div>
+${add}<button class="duo" data-do="duo"><b>Complète le look avec une 2ᵉ pièce ↓</b><span>${D.panier.cadeau&&!+D.panier.montantCadeau&&+D.panier.articlesPourCadeau>1?'🎁 '+D.panier.articlesPourCadeau+' articles = '+e(D.panier.cadeau):'Haut, bas, sacoche : choisis ce qui va avec'}</span></button><div class="card" style="padding:8px;text-align:center;font-size:11px;margin:12px 0"><span style="background:#ffa8cd;border-radius:4px;padding:2px 6px"><b>Klarna</b></span> Paiement en 3 ou 4 fois (bientôt)</div><div class="sm" style="text-align:center">PAIEMENT EXPRESS</div><div class="apple"> Pay <small>· bientôt</small></div>
 <div class="three"><div>🚚<br>Livraison offerte partout dans le monde</div><div>↺<br>Retour sous 14 jours</div><div>🔒<br>Paiement sécurisé</div></div>
 <div class="card steps"><div class="three"><div><i>🛍</i>Commandé<div class="sm">${day(0)}</div></div><div><i>🚚</i>Expédié<div class="sm">${day(1)} – ${day(3)}</div></div><div><i>🏠</i>Livré<div class="sm">${day(5)} – ${day(8)}</div></div></div><div class="hot" style="margin:8px 6px 0">💬 Photo + vidéo de ta commande sur WhatsApp, avant l’expédition</div></div>
 <details><summary>Description</summary><p class="sm">${e(x.description)}</p></details><details><summary>Livraison & Retour Gratuit</summary><p class="sm">Livraison offerte, retour sous 14 jours.</p></details></div>
+<div class="sec p"><ma-tenue data-produit="${i}"></ma-tenue></div>
+<div class="sec p"><ma-looks></ma-looks></div>
+<div class="sec"><h2 class="t">Vous aimerez <em>aussi</em></h2><div class="row" id="pr">${D.produits.map((p,k)=>k==i?'':`<a class="card prod" href="#produit-${k}"><div class="im">${im(p.image,'👟','Photo')}</div><p><b class="t">${e(p.nom)}</b><br><b class="red">${eur(p.prix)}</b></p></a>`).join('')}</div><input type="range" class="slide" min="0" max="100" value="0" aria-label="Faire défiler les produits"></div>
+<ma-avis></ma-avis>
+${boxesAcc()}
 <div class="sec">${head(PSEUDO,'<span class="tk">Vu sur <em>TikTok</em></span>','Unboxings et réactions honnêtes. Sans filtre, rien à cacher.')}<div class="row auto">${fill([...VIDEOS,...(D.videos||[]).map(v=>v.video).filter(Boolean)]).map(v=>`<div class="vid" data-zoom>${im(v,'🎬','Ta vidéo')}<span class="tag">🔴 VU SUR TIKTOK</span><span class="pill">${e(a)}</span></div>`).join('')}</div><span class="follow">SUIS-NOUS ${PSEUDO}</span>
 <div class="sm" style="margin-top:16px">LES MARQUES DISPONIBLES SUR LE SITE</div><div class="row auto" data-loop>${Array(4).fill([...new Set(D.produits.map(p=>p.marque).filter(Boolean))].map(m=>`<a class="br t" href="#c-${slug(m)}">${e(m)}</a>`).join('')).join('')}</div></div>
-<div class="sec"><h2 class="t" style="font-size:19px">La prochaine photo, c’est <em>toi</em> !</h2><span class="star">★★★★★</span> <b>Noté ${note}/5</b><div class="sm">Basé sur ${av.length} avis</div><div class="row auto">${fill(av,4).map(r=>`<div class="card rev"><div class="im" data-zoom>${im(r.image,'📷','Photo client')}</div><p><span class="star">★★★★★</span><br>${e(r.texte||'Exemple : l’avis de ton client s’affichera ici.')}<br><b>${e(r.auteur||'Exemple')}</b></p></div>`).join('')}</div></div>
-${boxes()}
 <div class="sec p">${head(e(D.general.nom),'Notre marque.<br>Nos articles. <em>Pour toi.</em>','En direct de notre stock.')}<div class="fan">${diapos().map(c=>`<div data-zoom data-p="${c.k}" data-url="${/^https?:/.test(c.u)?e(c.u):''}">${im(c.v,'🧥',e(c.t||'Photo stock'))}</div>`).join('')}</div><div class="flex"><button class="ar" data-do="fl">‹</button><span class="sm">GLISSE POUR VOIR LE STOCK</span><button class="ar" data-do="fr">›</button></div></div>
-<div class="fast flex"><span>🔥 <b class="t">Ça part vite : les tailles partent une à une.</b></span><button data-do="size">JE CHOISIS MA TAILLE</button></div></div>
-<div class="sec"><h2 class="t">Vous aimerez <em>aussi</em></h2><div class="row" id="pr">${D.produits.map((p,k)=>k==i?'':`<a class="card prod" href="#produit-${k}"><div class="im">${im(p.image,'👟','Photo')}</div><p><b class="t">${e(p.nom)}</b><br><b class="red">${eur(p.prix)}</b></p></a>`).join('')}</div><input type="range" class="slide" min="0" max="100" value="0" aria-label="Faire défiler les produits"></div>
-<div class="bar">${sizes.length?sel:''}${add}</div><button class="up" data-do="up">↑</button><dialog></dialog>`;
+<div class="fast flex"><span>🔥 <b class="t">Ça part vite : les tailles partent une à une.</b></span><button data-do="size">JE CHOISIS MA TAILLE</button></div>
+</div>
+<ma-pied></ma-pied><div class="bar">${sizes.length?sel:''}${add}</div><button class="up" data-do="up">↑</button><dialog></dialog>`;
 }
 const q=s=>root.querySelector(s);
 function fan(){const c=[...root.querySelectorAll('.fan>div')],n=c.length;c.forEach((el,k)=>{let d=((k-pos)%n+n)%n;if(d>n/2)d-=n;el.style.transform=`translateX(${d*62}px) rotate(${d*7}deg) scale(${1-Math.abs(d)*.08})`;el.style.zIndex=9-Math.abs(d)})}
@@ -1861,11 +1871,11 @@ function close(){if(!host)return;timers.forEach(clearInterval);host.remove();bar
 function open(){
  const i=location.hash.startsWith('#produit-')?+location.hash.slice(9):-1,x=D.produits[i];if(!x)return close();
  if(cur!==i){close();cur=i;size='';pos=0;host=document.createElement('div');document.querySelector('#app').before(host);bar=document.createElement('div');host.before(bar);root=host.attachShadow({mode:'open'});document.documentElement.classList.add('uk');scrollTo(0,0);wire();paint(i,x);
-  timers=[setInterval(()=>{views=Math.min(7,Math.max(2,views+(Math.random()<.5?-1:1)));const n=q('#n');if(n)n.textContent=views},4000),
+  timers=[setInterval(()=>{if(VUES().vSource)fetch(VUES().vSource+(VUES().vSource.includes('?')?'&':'?')+'produit='+encodeURIComponent(D.produits[cur]?.nom||'')).then(r=>r.json()).then(j=>{const v=Number(j.vues??j);if(Number.isFinite(v)){views=v;vuesOk=true;const n=q('#n'),x=q('#ex');if(n)n.textContent=v;if(x)x.textContent=''}}).catch(()=>{});if(!vuesOk)views=Math.min(7,Math.max(2,views+(Math.random()<.5?-1:1)));const n=q('#n');if(n)n.textContent=views},4000),
   setInterval(()=>root.querySelectorAll('.auto').forEach(r=>{if(Date.now()<(r.hold||0)||r.scrollWidth<=r.clientWidth)return;r.scrollLeft+=r.querySelector('.rev')?2:1;if(r.hasAttribute('data-loop')){if(r.scrollLeft>=r.scrollWidth/4)r.scrollLeft-=r.scrollWidth/4}else if(r.scrollLeft>=r.scrollWidth-r.clientWidth-1)r.scrollLeft=0}),30)];
  }else paint(i,x);
 }
-function paint(i,x){promo(i);const h=html(i,x);if(host.last===h.replace(/id="n">\d/,''))return;host.last=h.replace(/id="n">\d/,'');const y=host.scrollTop;root.innerHTML=`<style>${CSS}</style>${h}`;host.scrollTop=y;fan();
+function paint(i,x){promo(i);const h=html(i,x);if(host.last===h.replace(/id="n">\d+/,''))return;host.last=h.replace(/id="n">\d+/,'');const y=host.scrollTop;root.innerHTML=`<style>${CSS}</style>${h}`;host.scrollTop=y;fan();
  q('#g').onscroll=ev=>{const k=Math.round(ev.target.scrollLeft/ev.target.clientWidth);root.querySelectorAll('[data-go]').forEach((b,j)=>b.classList.toggle('on',j==k))};
  const pr=q('#pr'),sl=q('.slide'),max=()=>pr.scrollWidth-pr.clientWidth;sl.oninput=()=>pr.scrollLeft=sl.value/100*max();pr.onscroll=()=>sl.value=pr.scrollLeft/max()*100;
  let sx;const f=q('.fan');f.onpointerdown=ev=>sx=ev.clientX;f.onpointerup=ev=>{const d=ev.clientX-sx;if(Math.abs(d)>30){f.moved=Date.now();pos+=d<0?1:-1;fan()}}}
@@ -1881,6 +1891,7 @@ function wire(){
   if(!b)return;const a=b.dataset.do,pick=()=>q('select')?.scrollIntoView({block:'center',behavior:'smooth'});
   if(a=='prev'||a=='next')g.scrollBy({left:(a=='next'?1:-1)*g.clientWidth,behavior:'smooth'});
   if(a=='fl'||a=='fr'){pos+=a=='fr'?1:-1;fan()}
+  if(a=='duo')q('ma-tenue')?.scrollIntoView({behavior:'smooth'});
   if(a=='up')scrollTo({top:0,behavior:'smooth'});
   if(a=='size'){const c=root.querySelectorAll('.fan>div'),n=c.length,k=n?+c[(pos%n+n)%n].dataset.p:-1;if(k>=0&&k!=cur)location.hash='produit-'+k;else pick()}
   if(a=='back')location.hash='';
@@ -1915,10 +1926,10 @@ body.acc #app .hd{flex-direction:column;gap:0;margin-bottom:14px}body.acc #app .
 </style>
 <script>
 /* Rangement de l'accueil (rien n'est supprimé) + page et menu « Nos marques » */
-const ORDRE=['bannieres','collections','meilleures','videos','marques','avis','affiche','saisons','histoire','manifeste','membre','questions','newsletter'];
+const ORDRE=['bannieres','collections','meilleures','tenue','videos','marques','avis','affiche','saisons','histoire','manifeste','membre','questions','newsletter'];
 const ranger=o=>[...ORDRE,...o.filter(k=>!ORDRE.includes(k))];
 DEF.ordre=ranger(DEF.ordre);
-if(D.rangement!==3){D.ordre=ranger(D.ordre);D.rangement=3}
+if(D.rangement!==4){D.ordre=ranger(D.ordre);D.rangement=4}
 if(D.titres.affiche=='À l’affiche')D.titres.affiche='Nos coups de cœur';
 const toutesMarques=()=>[...new Map([...D.marques.map(m=>m.nom),...D.produits.map(p=>p.marque)].filter(Boolean).map(n=>[slug(n),n])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
 const pageAvant=page;
@@ -2463,4 +2474,317 @@ requestAnimationFrame(()=>$$('#avis .marq>div').forEach(d=>{if(d.scrollWidth)d.s
 const dr=draw;draw=function(){dr();vitrine();avis()};
 render();
 })();
+</script>
+<style>
+ma-tenue{display:block;max-width:980px;margin:0 auto!important}
+body.acc #app>#tenue h2{text-align:left!important;margin:8px 0 18px!important}
+.tn-s{margin:-8px auto 20px;max-width:980px;text-align:left;color:#565054}
+body.acc #app>#tenue>h2{max-width:980px;margin-inline:auto!important}
+.tn-lien{display:inline-block;margin-top:16px;padding:12px 4px;font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.tn-page{padding:28px 16px 44px}
+.tn-page>h2{font-size:clamp(34px,10vw,58px);text-align:left;max-width:980px;margin:0 auto 8px}
+.tn-page>.tn-s{margin:0 auto 22px}
+.mi.tn-mi em{font-style:normal;font-size:10px;font-weight:800;padding:3px 9px;border-radius:20px;background:var(--a);color:#fff}
+</style>
+<script>
+/* ===== Crée ta tenue : accueil, fiche produit, menu et page dédiée ===== */
+(()=>{
+const SLOTS=[
+{k:'tete',nom:'Casquette',choix:'Choisis une casquette',ic:'<path d="M9 31c0-10 7-18 16-18s16 8 16 18"/><path d="M5 31h40c0 4-3 6-8 6H9c-3 0-4-3-4-6z"/><path d="M25 13V9"/>'},
+{k:'haut',nom:'Haut',choix:'Choisis un haut',ic:'<path d="M18 8 6 15l5 10 5-2v20h18V23l5 2 5-10-12-7c-1 4-4 6-7 6s-6-2-7-6z"/>'},
+{k:'bas',nom:'Bas',choix:'Choisis un bas',ic:'<path d="M15 7h20l4 37h-9l-5-25-5 25h-9z"/><path d="M15 13h20"/>'},
+{k:'pieds',nom:'Chaussures',choix:'Choisis une paire',ic:'<path d="M5 34V18l9-3c2 6 6 8 11 8l6 5 10 3c3 1 5 3 5 6v3H5z"/><path d="M5 40v3h40v-3M24 23l-3 4M29 26l-3 4"/>'},
+{k:'sacoche',nom:'Sacoche',choix:'Choisis une sacoche',ic:'<path d="M10 20h30v20H10zM16 20c0-18 18-18 18 0M10 28h30"/>'},
+{k:'ceinture',nom:'Ceinture',choix:'Choisis une ceinture',ic:'<path d="M4 20h42v10H4zM18 17h14v16H18z"/>'},
+{k:'montre',nom:'Montre',choix:'Choisis une montre',ic:'<path d="M16 16h18v18H16zM19 16l2-11h8l2 11M19 34l2 11h8l2-11M25 20v6h4"/>'},
+{k:'lunettes',nom:'Lunettes',choix:'Choisis des lunettes',ic:'<path d="M5 22h16v5a8 8 0 0 1-16 0zM29 22h16v5a8 8 0 0 1-16 0zM21 24h8"/>'},
+{k:'bijou',nom:'Bijou',choix:'Choisis un bijou',ic:'<path d="M10 8c0 36 30 36 30 0M25 35l5 6-5 6-5-6z"/>'},
+{k:'plus',nom:'Accessoire',choix:'Choisis un accessoire',ic:'<path d="M20 6h15v20L24 38c-4 4-10 4-13 0s-2-9 2-12l7-6z"/><path d="M20 13h15"/>'}];
+const QUATRE=SLOTS.slice(0,4);
+const net=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const MOTS=[['tete',/casquette|bonnet|\bbob\b|chapeau|\bcap\b/],['plus',/chaussette|lacet|\bgants?\b|echarpe/],['sacoche',/sacoche|\bsacs?\b|banane/],['ceinture',/ceinture/],['montre',/montre/],['lunettes',/lunette/],['bijou',/collier|bracelet|bague/],['bas',/pantalon|\bjeans?\b|jogging|cargo|\bshort\b|legging|\bjupe\b/],['haut',/doudoune|veste|sweat|t-?shirt|hoodie|\bpull|\bpolo\b|chemise|manteau|blouson|maillot|parka|gilet/],['pieds',/sneaker|chaussure|basket|runner|\bboots?\b|botte|sandale|claquette|mocassin/]];
+const mots=s=>MOTS.find(m=>m[1].test(net(s)))?.[0];
+/* Place d’un produit : le choix fait dans l’admin, sinon d’après sa catégorie et son nom */
+const place=p=>p.tenue?(p.tenue=='non'?'':p.tenue):/^chaussures?$/.test(net(p.categorie))?'pieds':mots(p.nom)||mots(p.categorie)||'';
+const tailles=p=>String(p.tailles||'').split(',').map(v=>v.trim()).filter(Boolean);
+const epuise=p=>stockDe(p)===0;
+const dispo=k=>D.produits.map((p,i)=>({p,i})).filter(x=>place(x.p)==k);
+const libres=k=>dispo(k).filter(x=>!epuise(x.p));
+let T=get('tenue',{})||{};
+const noter=()=>set('tenue',T);
+const trouve=r=>{if(!r)return null;const i=D.produits[r.i]?.nom==r.n?r.i:D.produits.findIndex(p=>p.nom==r.n),p=D.produits[i];return p&&!epuise(p)?{p,i,t:tailles(p).length==1?tailles(p)[0]:tailles(p).includes(r.t)?r.t:''}:null};
+const fiche=(x,t)=>({n:x.p.nom,i:x.i,t:t||''});
+const tr=(s,o)=>e(tf(s,o));
+const photo=(p,c='')=>`<span class="img ${c}">${p.image?media(p.image,p.nom):`<span class="sans">${e(p.nom)}</span>`}</span>`;
+const svg=d=>`<svg viewBox="0 0 50 50" aria-hidden="true">${d}</svg>`;
+
+const CSS=`:host{display:block;container-type:inline-size;max-width:980px;margin:0 auto;text-align:left;color:#0d0d0d;font:14px/1.45 Archivo,Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+button,select{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button{border:0;background:none}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+h2{font:italic 900 25px/1.15 Archivo,Helvetica,sans-serif;text-transform:uppercase;margin-bottom:6px}
+h2 em{font-family:'Permanent Marker',cursive;font-style:normal;font-weight:400;color:var(--a)}
+.intro{color:#565054;margin-bottom:16px}
+.act{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hasard{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:30px;background:#0d0d0d;color:#fff;font-weight:800}
+.hasard:active{scale:.96}.hasard i{font-style:normal;font-size:18px}
+.vider{min-height:44px;padding:0 6px;color:#565054;text-decoration:underline;text-underline-offset:3px}
+.plat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:172px 92px 172px;grid-template-areas:"tete haut" "bas haut" "bas pieds";gap:10px}
+.case{position:relative;min-width:0;min-height:0;border-radius:22px;overflow:hidden}
+.tete{grid-area:tete}.haut{grid-area:haut}.bas{grid-area:bas}.pieds{grid-area:pieds}
+.rien{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;width:100%;background:#f3f1f0;border:1.5px dashed #bfb8b6;transition:border-color .2s,background .2s}
+.rien:hover{border-color:var(--a);background:#fff}
+svg{width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rien small{font-weight:700;color:#6b6567}
+.rien b,.sans{font-style:italic;font-weight:900;text-transform:uppercase;text-align:center}
+.rien i,.acc>i{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--a);color:#fff;font-style:normal;font-size:22px;line-height:1}
+.plein{background:#fff;border:2px solid #0d0d0d}
+.plein>.voir{display:flex;flex-direction:column;width:100%;height:100%;text-align:left}
+.img{display:grid;place-items:center;overflow:hidden;background:#f3f1f0;min-height:0}
+.img img,.img video{width:100%;height:100%;object-fit:contain!important;transform:none!important;display:block}
+.sans{padding:8px;font-size:13px}
+.voir>.img{flex:1;width:100%}
+.et{display:block;width:100%;padding:7px 11px 9px}
+.et span{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:700;font-size:12px}
+.et b{color:var(--a);font-size:14px}
+.x{position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;background:#0d0d0d;color:#fff;font-size:19px;line-height:1}
+.pose{animation:pose .5s cubic-bezier(.2,1.5,.4,1) both}@keyframes pose{from{opacity:0;scale:.82;rotate:-5deg}}
+.ligne-acc{position:relative;margin-top:10px}
+.acc{display:flex;align-items:center;gap:12px;width:100%;padding:9px 12px 9px 9px;border:1.5px dashed #bfb8b6;border-radius:20px;text-align:left}
+.acc.pris{border:2px solid #0d0d0d;padding-right:52px}
+.acc .img{flex:none;width:52px;height:52px;border-radius:13px}.acc .img .sans{font-size:0}.acc .img .sans:before{content:'🧦';font-size:24px}
+.acc>span:not(.img){flex:1;min-width:0}.acc b{display:block;font-size:13px}.acc small{color:#6b6567}
+.ligne-acc .x{top:19px;right:12px}
+.recap{margin-top:14px;padding:20px 18px;border-radius:24px;background:#141214;color:#fff}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.tot b{display:block;font-style:italic;font-weight:900;font-size:21px;line-height:1.1;text-transform:uppercase}
+.tot small{color:#bdb6b9}.tot strong{font-size:29px;font-weight:900;line-height:1;white-space:nowrap}
+.code{margin-top:6px;text-align:right;font-size:12px;font-weight:700;color:#ffc107}
+.pts{display:flex;gap:5px;margin:14px 0}.pts i{flex:1;height:5px;border-radius:5px;background:#ffffff26;transition:background .3s}.pts i.on{background:var(--a)}
+.tl{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #ffffff1c}
+.tl>span{flex:1;min-width:0}.tl b,.tl small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tl small{color:#bdb6b9;font-size:12px}
+.tl select{flex:none;width:118px;min-height:44px;padding:0 10px;border:2px solid transparent;border-radius:12px;background:#fff;color:#111;font-weight:700}
+.tl.ko select{border-color:var(--a);box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 45%,transparent)}
+.cad{margin:8px 0 4px;font-size:12.5px;font-weight:700}
+.jauge{display:block;height:7px;margin-top:7px;border-radius:7px;background:#ffffff26;overflow:hidden}.jauge i{display:block;height:100%;background:var(--a);border-radius:7px}
+.cad.ok .jauge i{background:#22c55e}
+.cta{width:100%;min-height:54px;margin-top:14px;padding:0 14px;border-radius:30px;background:var(--a);color:#fff;font-weight:900;text-transform:uppercase}
+.cta:active{scale:.98}.cta:disabled{background:#ffffff1f;color:#d8d3d5;cursor:default;scale:1}
+.msg{margin-top:8px;text-align:center;font-weight:700;color:#ffc107}.msg:empty{display:none}
+.idees{margin-top:36px}.idees h3{font:italic 900 22px/1.2 Archivo,Helvetica,sans-serif;text-transform:uppercase;margin-bottom:12px}
+.liste-i{display:grid;gap:12px}
+.idee{padding:14px;border:2px solid #0d0d0d;border-radius:22px;background:#fff}
+.idee>div{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:16px}
+.minis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px!important;margin:10px 0}
+.minis .img{aspect-ratio:1;border-radius:12px}.minis .sans{font-size:9px;padding:3px;overflow-wrap:anywhere}
+.idee button{width:100%;min-height:46px;border-radius:30px;background:#0d0d0d;color:#fff;font-weight:800}
+dialog{width:100%;max-width:560px;max-height:82vh;margin:auto auto 0;padding:0;border:0;border-radius:26px 26px 0 0;background:#fff;color:#0d0d0d;overscroll-behavior:contain}
+dialog::backdrop{background:#000a}
+dialog[open]{animation:monte .35s cubic-bezier(.2,.9,.3,1)}@keyframes monte{from{translate:0 60%;opacity:0}}
+.f-t{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 16px 12px;background:#fff}
+.f-t b{font-style:italic;font-weight:900;font-size:19px;text-transform:uppercase}
+.f-t button{flex:none;width:44px;height:44px;border-radius:50%;background:#f3f1f0;font-size:22px}
+.choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 14px 16px}
+.choix button{display:flex;flex-direction:column;gap:3px;padding:8px;border:2px solid #ece9e8;border-radius:18px;text-align:left}
+.choix button.on{border-color:var(--a)}.choix button:disabled{opacity:.45;cursor:default}
+.choix .img{width:100%;aspect-ratio:1;border-radius:12px;margin-bottom:4px}
+.choix small{font-weight:700;line-height:1.3}.choix b{color:var(--a)}
+.neant{padding:8px 18px 30px;text-align:center}
+.oter{display:block;width:calc(100% - 28px);margin:0 14px 18px;min-height:46px;border:2px solid #0d0d0d;border-radius:30px;font-weight:800}
+@container (min-width:700px){
+.grille{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+.plat{grid-template-rows:220px 120px 220px}.recap{margin-top:0}
+.liste-i{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:700px){dialog{margin:auto;border-radius:26px}.choix{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:host{color:var(--tt)}:host([data-produit]){margin:0 8px!important;padding:26px 14px!important;border-radius:32px;background:var(--t)}.hasard{background:var(--tt);color:var(--t)}.recap{border:1px solid #ffffff33}
+.carte,.idee{color:#0d0d0d}.intro,.vider{color:var(--tt)}h2 em{color:inherit!important}
+.carte{padding:12px;border-radius:30px;background:#f3f1f0;box-shadow:0 18px 45px #0002}
+.carte h4{margin:16px 6px 10px;font:italic 900 17px Archivo,sans-serif;text-transform:uppercase}
+.sc{position:relative;margin-bottom:10px;border-radius:22px;background:#fff;border:2px solid transparent;box-shadow:0 5px 14px #0000000f;overflow:hidden;transition:translate .25s,border-color .25s}
+.sc:hover{translate:0 -3px}.sc:active{scale:.97}.sc.ok{border-color:#0d0d0d}
+.sc>button:first-child{display:flex;align-items:center;gap:13px;width:100%;padding:12px;text-align:left}
+.sc .img{flex:none;width:62px;height:62px;border-radius:17px}.sc .img svg{width:36px;height:36px}.sc .sans{font-size:0}
+.sc:not(.ok) svg{animation:bouge 3s var(--d) infinite}
+.tx{flex:1;min-width:0}.tx b{display:block;text-transform:uppercase;font-weight:900}.tx small{color:#6b6567}
+.sc.ok .tx{padding-right:30px}
+.sc i{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#0d0d0d;color:#fff;font:400 24px/1 Arial;animation:onde 2s var(--d) infinite}
+.sc .x{top:25px}
+.sc:after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#0000 40%,color-mix(in srgb,var(--a) 16%,#0000),#0000 60%);translate:-100%;animation:eclat 5s var(--d) infinite}
+.entre .sc{animation:entre .6s var(--d) cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes entre{from{opacity:0;translate:-50px;scale:.9}}
+@keyframes bouge{8%{rotate:-12deg}16%{rotate:10deg}24%{rotate:0deg}}
+@keyframes onde{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--a) 70%,#0000)}70%,100%{box-shadow:0 0 0 12px #0000}}
+@keyframes eclat{30%,100%{translate:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}`;
+
+class Tenue extends HTMLElement{
+connectedCallback(){
+ if(!this.shadowRoot){this.attachShadow({mode:'open'});this.brancher()}
+ this.force={};this.neuf=new Set();
+ const x=D.produits[this.dataset.produit];
+ if(x){const k=place(x);if(k&&!epuise(x))this.force[k]={n:x.nom,i:+this.dataset.produit,t:''};
+  /* la pointure déjà choisie sur la fiche est reprise ici */
+  this.fiche=this.getRootNode();this.suivi=ev=>{const f=this.force[k];if(f&&ev.target.tagName=='SELECT'){f.t=ev.target.value;this.dessiner()}};this.fiche.addEventListener('change',this.suivi)}
+ this.dessiner()}
+disconnectedCallback(){this.fiche?.removeEventListener('change',this.suivi)}
+choisies(){const o={};SLOTS.forEach(s=>{const r=trouve(this.force[s.k]||T[s.k]);if(r)o[s.k]=r});return o}
+poser(k,r){delete this.force[k];if(r)T[k]=r;else delete T[k];noter()}
+brancher(){const R=this.shadowRoot;
+ R.addEventListener('change',ev=>{const s=ev.target.closest('select[data-k]');if(!s)return;const k=s.dataset.k,c=this.choisies()[k];if(!c)return;
+  const v=s.value;if(this.force[k])this.force[k].t=v;else{T[k]=fiche(c,v);noter()}this.dessiner();R.querySelector(`select[data-k="${k}"]`)?.focus({preventScroll:true})});
+ R.addEventListener('click',ev=>{const d=R.querySelector('dialog');if(ev.target==d)return d.close();
+  const b=ev.target.closest('[data-a]');if(!b)return;const{a,k}=b.dataset;
+  if(a=='ouvrir')return this.ouvrir(k);
+  if(a=='fermer')return d.close();
+  if(a=='choisir'){const x={p:D.produits[b.dataset.i],i:+b.dataset.i},avant=this.choisies()[k];this.poser(k,fiche(x,avant?.t));return this.maj([k])}
+  if(a=='oter'){this.poser(k);return this.maj([])}
+  if(a=='vider'){T={};this.force={};noter();return this.maj([])}
+  if(a=='hasard'){const faits=[];QUATRE.forEach(s=>{if(this.force[s.k])return;const cur=this.choisies()[s.k];let l=libres(s.k);if(l.length>1&&cur)l=l.filter(x=>x.i!=cur.i);if(!l.length)return;
+    this.poser(s.k,fiche(l[Math.random()*l.length|0],cur?.t));faits.push(s.k)});return this.maj(faits)}
+  if(a=='essayer'){const l=this.idees()[b.dataset.n].l;this.force={};const t={};l.forEach(x=>t[place(x.p)]=fiche(x,T[place(x.p)]?.t));T=t;noter();this.maj(Object.keys(t));return this.shadowRoot.querySelector('.act').scrollIntoView({behavior:'smooth',block:'center'})}
+  if(a=='panier')return this.ajouter()})}
+maj(neufs){this.shadowRoot.querySelector('dialog')?.close();this.neuf=new Set(neufs);this.dessiner();this.neuf=new Set()}
+ouvrir(k){const R=this.shadowRoot,d=R.querySelector('dialog'),s=SLOTS.find(s=>s.k==k),c=this.choisies()[k],l=dispo(k);
+ d.setAttribute('aria-label',tf(s.choix));
+ d.innerHTML=`<div class="f-t"><b>${tr(s.choix)}</b><button data-a="fermer" aria-label="${tr('Fermer')}">×</button></div>${l.length?`<div class="choix">${l.map(({p,i})=>`<button data-a="choisir" data-k="${k}" data-i="${i}" class="${c?.i==i?'on':''}" aria-pressed="${c?.i==i}" ${epuise(p)?'disabled':''}>${photo(p)}<small>${e(p.nom)}</small><b>${epuise(p)?tr('Épuisé'):eur(p.prix)}</b></button>`).join('')}</div>`:`<p class="neant">${tr('Rien ici pour le moment. Reviens bientôt.')}</p>`}${c?`<button class="oter" data-a="oter" data-k="${k}">${tr('Retirer de la tenue')}</button>`:''}`;
+ d.showModal();d.scrollTop=0}
+ajouter(){const c=this.choisies(),l=Object.entries(c);if(!l.length)return;
+ const manque=l.filter(([,r])=>tailles(r.p).length&&!r.t);
+ if(manque.length){const R=this.shadowRoot;manque.forEach(([k])=>R.querySelector(`.tl[data-l="${k}"]`)?.classList.add('ko'));
+  R.querySelector('.msg').textContent=tf('Choisis ta taille : {x}',{x:manque.map(([k])=>tf(SLOTS.find(s=>s.k==k).nom)).join(', ')});R.querySelector('.tl.ko select')?.focus();return}
+ const avant=etatCadeau()?.p>=100;
+ l.forEach(([,r])=>{cart.push(r.i);sz.push(r.t)});saveCart();render();drawer();
+ if(!avant&&etatCadeau()?.p>=100)confettis()}
+idees(){const froid=x=>/doudoune|veste|parka|manteau|bonnet/.test(net(x.p.nom+' '+x.p.categorie))?1:0;
+ const vues=new Set();
+ return [['Petit budget',(a,b)=>a.p.prix-b.p.prix],['Grand froid',(a,b)=>froid(b)-froid(a)||b.p.prix-a.p.prix],['Les favoris',(a,b)=>!!b.p.bestseller-!!a.p.bestseller]]
+ .map(([nom,tri])=>({nom,l:QUATRE.map(s=>libres(s.k).sort(tri)[0]).filter(Boolean)}))
+ .filter(o=>{const c=o.l.map(x=>x.i).join();if(o.l.length<2||vues.has(c))return false;vues.add(c);return true})}
+dessiner(){const R=this.shadowRoot,c=this.choisies(),l=Object.values(c),n=QUATRE.filter(s=>c[s.k]).length,total=l.reduce((t,r)=>t+(+r.p.prix||0),0),fp=this.dataset.produit!=null,page=this.dataset.mode=='page',ouvert=R.querySelector('dialog')?.open;
+ if(ouvert)return;
+ const tuile=s=>{const r=c[s.k],anim=this.neuf.has(s.k)?' pose':'';return r?`<div class="case plein ${s.k}${anim}" style="animation-delay:${SLOTS.indexOf(s)*70}ms"><button class="voir" data-a="ouvrir" data-k="${s.k}" aria-label="${tr(s.choix)} (${e(r.p.nom)})">${photo(r.p)}<span class="et"><span>${e(r.p.nom)}</span><b>${eur(r.p.prix)}</b></span></button><button class="x" data-a="oter" data-k="${s.k}" aria-label="${tr('Retirer de la tenue')}">×</button></div>`
+  :`<button class="case rien ${s.k}" data-a="ouvrir" data-k="${s.k}" aria-label="${tr(s.choix)}">${svg(s.ic)}<b>${tr(s.nom)}</b>${dispo(s.k).length?'<i aria-hidden="true">+</i>':`<small>${tr('Bientôt')}</small>`}</button>`};
+ const ligne=(s,j)=>{const r=c[s.k];return `<div class="sc ${r?'ok':''} ${this.neuf.has(s.k)?'pose':''}" style="--d:${j*90}ms"><button data-a="ouvrir" data-k="${s.k}">${r&&r.p.image?photo(r.p):`<span class="img">${svg(s.ic)}</span>`}<span class="tx"><b>${tr(s.nom)}</b><small>${r?e(r.p.nom)+' · '+eur(r.p.prix):tr(dispo(s.k).length?s.choix:'Bientôt')}</small></span>${r?'':'<i aria-hidden="true">+</i>'}</button>${r?`<button class="x" data-a="oter" data-k="${s.k}" aria-label="${tr('Retirer de la tenue')}">×</button>`:''}</div>`};
+ const g=D.panier,euro=+g.montantCadeau>0,but=euro?+g.montantCadeau:+g.articlesPourCadeau,fait=euro?sum()+total:cart.length+l.length,reste=but-fait;
+ const cadeau=g.cadeau&&but>0&&l.length?`<div class="cad ${reste<=0?'ok':''}">${reste<=0?'🎁 '+tr('Ta tenue débloque : {x}',{x:g.cadeau}):tr('Plus que {n} pour : {x}',{n:euro?eur(reste):reste,x:g.cadeau})}<span class="jauge"><i style="width:${Math.min(100,fait/but*100)}%"></i></span></div>`:'';
+ setTimeout(()=>this.vu=1);
+ R.innerHTML=`<style>${CSS}</style>${fp?`<h2>${tr('Ne repars pas avec')} <em>${tr('une seule pièce')}</em></h2><p class="intro">${tr(Object.keys(this.force).length?'Celle-ci est déjà dans ton look. Ajoute le reste : tout part au panier en un clic.':'Choisis ce qui ira avec : tout part au panier en un clic.')}</p>`:''}
+<div class="act"><button class="hasard" data-a="hasard"><i aria-hidden="true">🎲</i>${tr('Tenue surprise')}</button>${l.length?`<button class="vider" data-a="vider">${tr('Tout vider')}</button>`:''}</div>
+<div class="grille"><div class="carte ${this.vu?'':'entre'}">${QUATRE.map(ligne).join('')}<h4>${tr('Accessoires')}</h4>${SLOTS.slice(4).filter(x=>x.k=='sacoche'||dispo(x.k).length).map(ligne).join('')}</div>
+<div class="recap"><div class="tot"><span><b>${tr('Ta tenue')}</b><small>${tr('{n} sur 4 pièces',{n})}</small></span><strong>${eur(total)}</strong></div>
+${total&&codeActif()?`<p class="code">${tr('Soit {p} avec le code {c}',{p:eur(total*(1-g.remisePourcent/100)),c:g.code})}</p>`:''}
+<div class="pts" aria-hidden="true">${[0,1,2,3].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>
+${SLOTS.filter(s=>c[s.k]&&tailles(c[s.k].p).length>1).map(s=>{const r=c[s.k];return `<label class="tl" data-l="${s.k}"><span><b>${tr(s.nom)}</b><small>${e(r.p.nom)}</small></span><select data-k="${s.k}" aria-label="${tr('Taille')} ${tr(s.nom)}"><option value="">${tr('Taille')}</option>${tailles(r.p).map(t=>`<option ${t==r.t?'selected':''}>${e(t)}</option>`).join('')}</select></label>`}).join('')}
+${cadeau}<button class="cta" data-a="panier" ${l.length?'':'disabled'}>${tr(l.length?'Ajouter la tenue au panier':'Choisis une première pièce')}</button><p class="msg" role="status"></p></div></div>
+${page&&this.idees().length?`<div class="idees"><h3>${tr('Besoin d’une idée ?')}</h3><div class="liste-i">${this.idees().map((o,i)=>`<div class="idee"><div><span>${tr(o.nom)}</span><span>${eur(o.l.reduce((t,x)=>t+(+x.p.prix||0),0))}</span></div><div class="minis">${o.l.map(x=>photo(x.p)).join('')}</div><button data-a="essayer" data-n="${i}">${tr('Essayer cette tenue')}</button></div>`).join('')}</div></div>`:''}
+<dialog></dialog>`}}
+customElements.define('ma-tenue',Tenue);
+
+/* ---- Traductions ---- */
+Object.entries({
+'Crée ta tenue':'Build your outfit|Crea tu conjunto|Stell dein Outfit zusammen|Crea il tuo outfit|Stel je outfit samen|Cria o teu look|صمّم إطلالتك',
+'De la casquette aux sneakers : choisis chaque pièce et ajoute toute ta tenue au panier en une fois.':'From cap to sneakers: pick each piece and add your whole outfit to the cart in one go.|De la gorra a las zapatillas: elige cada prenda y añade todo el conjunto a la cesta de una vez.|Von der Cap bis zu den Sneakern: Wähle jedes Teil und leg dein ganzes Outfit auf einmal in den Warenkorb.|Dal cappellino alle sneaker: scegli ogni capo e aggiungi tutto l’outfit al carrello in una volta.|Van pet tot sneakers: kies elk item en leg je hele outfit in één keer in je winkelwagen.|Do boné às sapatilhas: escolhe cada peça e junta todo o look ao carrinho de uma vez.|من القبعة إلى الحذاء: اختر كل قطعة وأضف إطلالتك كاملة إلى السلة دفعة واحدة.',
+'Tu es le styliste. Touche une case, choisis ta pièce, règle tes tailles : ta tenue est prête.':'You’re the stylist. Tap a box, pick your piece, set your sizes: your outfit is ready.|Tú eres el estilista. Toca una casilla, elige tu prenda y tus tallas: tu conjunto está listo.|Du bist der Stylist. Tippe ein Feld an, wähle dein Teil und deine Größen: fertig ist dein Outfit.|Lo stilista sei tu. Tocca un riquadro, scegli il capo e le taglie: il tuo outfit è pronto.|Jij bent de stylist. Tik op een vak, kies je item en je maten: je outfit is klaar.|O estilista és tu. Toca numa caixa, escolhe a peça e os tamanhos: o teu look está pronto.|أنت المنسّق. المس خانة، اختر قطعتك ومقاساتك: إطلالتك جاهزة.',
+'Voir des idées de tenues':'See outfit ideas|Ver ideas de conjuntos|Outfit-Ideen ansehen|Vedi idee di outfit|Bekijk outfit-ideeën|Ver ideias de looks|شاهد أفكار الإطلالات',
+'Complète':'Complete|Completa|Vervollständige|Completa|Maak|Completa|أكمل','ta tenue':'your outfit|tu conjunto|dein Outfit|il tuo outfit|je outfit af|o teu look|إطلالتك',
+'Cette pièce est déjà dedans. Choisis le reste autour.':'This piece is already in. Pick the rest around it.|Esta prenda ya está dentro. Elige el resto.|Dieses Teil ist schon dabei. Wähle den Rest dazu.|Questo capo è già dentro. Scegli il resto.|Dit item zit er al in. Kies de rest erbij.|Esta peça já está incluída. Escolhe o resto.|هذه القطعة مضافة. اختر الباقي.',
+'Choisis les pièces qui iront avec.':'Pick the pieces to go with it.|Elige las prendas que combinen.|Wähle passende Teile dazu.|Scegli i capi da abbinare.|Kies de items die erbij passen.|Escolhe as peças que combinam.|اختر القطع التي تناسبها.',
+'Casquette':'Cap|Gorra|Cap|Cappellino|Pet|Boné|قبعة','Haut':'Top|Parte de arriba|Oberteil|Sopra|Bovenstuk|Parte de cima|القطعة العلوية','Bas':'Bottoms|Parte de abajo|Unterteil|Sotto|Broek|Parte de baixo|القطعة السفلية','Chaussures':'Shoes|Zapatillas|Schuhe|Scarpe|Schoenen|Calçado|أحذية','Accessoire':'Accessory|Accesorio|Accessoire|Accessorio|Accessoire|Acessório|إكسسوار',
+'Choisis une casquette':'Pick a cap|Elige una gorra|Wähle eine Cap|Scegli un cappellino|Kies een pet|Escolhe um boné|اختر قبعة','Choisis un haut':'Pick a top|Elige la parte de arriba|Wähle ein Oberteil|Scegli un capo sopra|Kies een bovenstuk|Escolhe a parte de cima|اختر قطعة علوية','Choisis un bas':'Pick bottoms|Elige la parte de abajo|Wähle ein Unterteil|Scegli un capo sotto|Kies een broek|Escolhe a parte de baixo|اختر قطعة سفلية','Choisis une paire':'Pick a pair|Elige un par|Wähle ein Paar|Scegli un paio|Kies een paar|Escolhe um par|اختر حذاءً','Choisis un accessoire':'Pick an accessory|Elige un accesorio|Wähle ein Accessoire|Scegli un accessorio|Kies een accessoire|Escolhe um acessório|اختر إكسسواراً',
+'Tenue surprise':'Surprise outfit|Conjunto sorpresa|Überraschungs-Outfit|Outfit a sorpresa|Verrassingsoutfit|Look surpresa|إطلالة مفاجئة','Tout vider':'Clear all|Vaciar|Alles leeren|Svuota tutto|Alles wissen|Limpar tudo|مسح الكل',
+'Ajoute un accessoire':'Add an accessory|Añade un accesorio|Accessoire hinzufügen|Aggiungi un accessorio|Voeg een accessoire toe|Junta um acessório|أضف إكسسواراً','En option':'Optional|Opcional|Optional|Facoltativo|Optioneel|Opcional|اختياري',
+'Ta tenue':'Your outfit|Tu conjunto|Dein Outfit|Il tuo outfit|Je outfit|O teu look|إطلالتك','{n} sur 4 pièces':'{n} of 4 pieces|{n} de 4 prendas|{n} von 4 Teilen|{n} di 4 capi|{n} van 4 items|{n} de 4 peças|{n} من 4 قطع',
+'Soit {p} avec le code {c}':'{p} with code {c}|{p} con el código {c}|{p} mit dem Code {c}|{p} con il codice {c}|{p} met code {c}|{p} com o código {c}|{p} مع الرمز {c}',
+'Ta tenue débloque : {x}':'Your outfit unlocks: {x}|Tu conjunto desbloquea: {x}|Dein Outfit schaltet frei: {x}|Il tuo outfit sblocca: {x}|Je outfit ontgrendelt: {x}|O teu look desbloqueia: {x}|إطلالتك تمنحك: {x}',
+'Bientôt':'Soon|Pronto|Bald|Presto|Binnenkort|Em breve|قريباً',
+'Taille':'Size|Talla|Größe|Taglia|Maat|Tamanho|المقاس','Choisis ta taille : {x}':'Choose your size: {x}|Elige tu talla: {x}|Wähle deine Größe: {x}|Scegli la taglia: {x}|Kies je maat: {x}|Escolhe o tamanho: {x}|اختر المقاس: {x}',
+'Ajouter la tenue au panier':'Add outfit to cart|Añadir el conjunto a la cesta|Outfit in den Warenkorb|Aggiungi l’outfit al carrello|Outfit in winkelwagen|Juntar o look ao carrinho|أضف الإطلالة إلى السلة','Choisis une première pièce':'Pick a first piece|Elige una primera prenda|Wähle ein erstes Teil|Scegli un primo capo|Kies een eerste item|Escolhe a primeira peça|اختر أول قطعة',
+'Rien ici pour le moment. Reviens bientôt.':'Nothing here yet. Check back soon.|Todavía no hay nada. Vuelve pronto.|Noch nichts da. Schau bald wieder vorbei.|Ancora niente. Torna presto.|Nog niets hier. Kom snel terug.|Ainda nada aqui. Volta em breve.|لا شيء هنا بعد. عد قريباً.',
+'Retirer de la tenue':'Remove from outfit|Quitar del conjunto|Aus dem Outfit entfernen|Togli dall’outfit|Uit outfit halen|Retirar do look|إزالة من الإطلالة',
+'Besoin d’une idée ?':'Need an idea?|¿Necesitas ideas?|Brauchst du eine Idee?|Ti serve un’idea?|Inspiratie nodig?|Precisas de ideias?|تحتاج فكرة؟','Petit budget':'On a budget|Presupuesto ajustado|Kleines Budget|Piccolo budget|Klein budget|Pouco orçamento|ميزانية صغيرة','Grand froid':'Deep winter|Mucho frío|Eiskalt|Gran freddo|Winterkou|Muito frio|للبرد القارس','Les favoris':'Favourites|Favoritos|Favoriten|I preferiti|Favorieten|Favoritos|المفضلة','Essayer cette tenue':'Try this outfit|Probar este conjunto|Dieses Outfit testen|Prova questo outfit|Probeer deze outfit|Experimentar este look|جرّب هذه الإطلالة',
+'Nouveau':'New|Nuevo|Neu|Novità|Nieuw|Novo|جديد'
+}).forEach(([k,v])=>TRAD[norm(k)]??=v.split('|'));
+
+/* ---- Page dédiée, menus ---- */
+const page0=page;
+page=function(h){return h=='ma-tenue'?`<section class="tn-page"><h2>${br(D.titres.tenue)}</h2><p class="tn-s">Tu es le styliste. Touche une case, choisis ta pièce, règle tes tailles : ta tenue est prête.</p><ma-tenue data-mode="page"></ma-tenue>${looks()}</section>`:page0(h)};
+const menu0=drawer;
+drawer=function(mode){menu0(mode);if(mode!='menu')return;
+$('#side h4')?.insertAdjacentHTML('afterend',`<a class="mi tn-mi" href="#ma-tenue"><i>🧢</i><b>${tr('Crée ta tenue')}</b><em>${tr('Nouveau')}</em>›</a>`)};
+const draw0=draw;
+draw=function(){draw0();$('#head nav a[href="#suivi"]')?.insertAdjacentHTML('beforebegin',`<a href="#ma-tenue">${tr('Crée ta tenue')}</a>`)};
+
+/* ---- Admin : titre, affichage et place de chaque produit ---- */
+[...DEF.produits,...D.produits,NEW.produits].forEach(p=>p.tenue??='');
+L.tenue='Place dans « Crée ta tenue »';
+const field0=field;
+field=function(v,p,k,flat){
+if(k=='tenue'&&p.startsWith('produits.'))return `<label>${L.tenue}<select data-p="${p}">${[['','Automatique (d’après le nom)'],['tete','Casquette'],['haut','Haut'],['bas','Bas'],['pieds','Chaussures'],...SLOTS.slice(4).map(x=>[x.k,x.nom]),['non','Ne pas proposer']].map(([a,b])=>`<option value="${a}" ${a==(v||'')?'selected':''}>${b}</option>`).join('')}</select></label>`;
+return field0(v,p,k,flat)};
+TABS.push(['tenue','🧢 Crée ta tenue','titres.tenue']);GR['🏠 Accueil'].push('tenue');
+const looks=()=>'<ma-looks></ma-looks>';
+customElements.define('ma-looks',class extends HTMLElement{
+connectedCallback(){
+ const l=(D.extras.looks||[]).filter(x=>x.media),R=this.shadowRoot||this.attachShadow({mode:'open'});
+ R.innerHTML=`<style>:host{display:block;max-width:980px;margin:30px auto;text-align:center}h3{font:italic 900 23px Archivo,sans-serif;text-transform:uppercase;margin:0}p{margin:6px 14px}.lk{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px}figure{flex:0 0 min(76%,300px);margin:0;aspect-ratio:9/14;border-radius:26px;overflow:hidden;background:#141214;color:#fff;display:grid;place-items:center;scroll-snap-align:center}img,video{width:100%;height:100%;object-fit:cover}button{width:48px;height:48px;border-radius:50%;margin:0 6px;border:2px solid;background:none;color:inherit;font-size:22px}</style><h3>${tr('Les tenues composées')}</h3><p>${tr('Regarde les tenues en vidéo pour te projeter avant de choisir la tienne.')}</p><div class="lk">${l.length?l.map(x=>`<figure>${media(x.media,'Tenue')}</figure>`).join(''):`<figure><p>${tr('Les looks arrivent bientôt')}</p></figure>`}</div><button data-s="-1" aria-label="Précédent">‹</button><button data-s="1" aria-label="Suivant">›</button>`;
+ const z=R.querySelector('.lk');
+ R.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>z.scrollBy({left:280*b.dataset.s,behavior:'smooth'}));
+ R.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{})});
+ clearInterval(this.t);this.t=setInterval(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches||z.matches(':hover,:active'))return;const fin=z.scrollLeft+z.clientWidth>=z.scrollWidth-5;z.scrollTo({left:fin?0:z.scrollLeft+z.firstElementChild.offsetWidth+12,behavior:'smooth'})},3500)}
+disconnectedCallback(){clearInterval(this.t)}});
+const adminT=admin;
+admin=function(){const h=adminT();if(atab!='tenue')return h;const t=document.createElement('template');t.innerHTML=h;const z=t.content.querySelector('.adm');if(!z?.querySelector('.atabs'))return h;
+D.extras.looks||=[];const A=SLOTS.slice(4),K=A.map(x=>x.k);
+z.insertAdjacentHTML('beforeend',`<div class="box"><h3>Slide des tenues (photos / vidéos)</h3>${xtra('looks')}</div><div class="box"><h3>Accessoires de la tenue</h3><div class="ap-c">${A.map(x=>`<button data-acc="${x.k}">+ ${x.nom}</button>`).join('')}</div>${D.produits.map((p,i)=>K.includes(place(p))?`<details class="it" data-q="${e(p.nom.toLowerCase())}"><summary>${e(p.nom)}</summary>${field(p,'produits.'+i,'',1)}<button data-del="produits.${i}">Supprimer</button></details>`:'').join('')}</div>`);return t.innerHTML};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-acc]');if(!b)return;D.produits.push({...structuredClone(NEW.produits),nom:'Nouvel accessoire '+(D.produits.length+1),tenue:b.dataset.acc});save();render()});
+document.head.insertAdjacentHTML('beforeend',`<style>
+@media(max-width:700px){.adm{width:100%;padding:12px 10px 160px!important;overflow-x:hidden}.adm .box{padding:12px;min-width:0}.adm input:not([type=checkbox],[type=range]),.adm select,.adm textarea{width:100%;min-width:0;min-height:48px;font-size:16px!important;box-sizing:border-box}.adm input[type=checkbox]{width:24px;height:24px}.adm button,.adm .btn{min-height:46px}.adm .atabs{grid-template-columns:1fr 1fr!important}.adm summary{min-height:48px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}.adm img,.adm video{max-width:100%}.adm table{display:block;overflow-x:auto}.ab{flex-wrap:wrap}.ab input{flex:1 0 100%;order:-1;font-size:16px}.ab button{flex:1}}</style>`);
+render();
+})();
+</script>
+
+
+<script>
+const PIED=()=>D.pied||={piedTexte:D.textes.slogan||'',instagram:'',tiktokLien:''};
+VUES();PIED();
+Object.assign(L,{vOn:'Afficher ce bloc',vEmoji:'Emoji',vTitre:'Titre',vTexte:'Phrase après le nombre',vSource:'Adresse de ton appli d’analyse (plus tard)',piedTexte:'Phrase de présentation',instagram:'Lien Instagram (https://…)',tiktokLien:'Lien TikTok (https://…)'});
+TABS.push(['vues','👀 Visiteurs en direct','vues'],['pied','🦶 Pied de page','pied']);GR['🏠 Accueil'].push('vues','pied');
+const lien=(h,t,c='')=>`<a class="${c}" href="#${h}">${e(tf(t))}</a>`;
+const boutique=c=>D.menu.map(m=>lien('c-'+slug(m.nom),m.nom,c)).join('')+lien('c-tout','Tout voir',c);
+const aide=c=>[['suivi','Suivre ma commande'],['compte','Mon compte'],['panier','Panier'],['faq','F.A.Q.'],['contact','Nous contacter']].map(x=>lien(...x,c)).join('');
+const infos=c=>D.pages.map(g=>lien('p-'+slug(g.nom),g.nom,c)).join('')+lien('retractation','Rétractation',c);
+customElements.define('ma-pied',class extends HTMLElement{
+connectedCallback(){this.maj()}
+maj(){const R=this.shadowRoot||this.attachShadow({mode:'open'}),p=PIED(),g=D.general,col=(t,l)=>`<details ${innerWidth>700?'open':''}><summary>${e(tf(t))}</summary>${l}</details>`;
+R.innerHTML=`<style>:host{display:block;margin-top:40px;padding:34px 20px 110px;background:#111;color:#fff;text-align:left;font:14px/1.5 Archivo,sans-serif}.in{max-width:980px;margin:auto}h3{margin:0;font:italic 900 26px Archivo,sans-serif;text-transform:uppercase}p{color:#bbb}.cta{display:block;padding:14px;border-radius:30px;background:var(--a);text-align:center;font-weight:800}a{color:inherit;text-decoration:none}.cols{display:grid;margin:22px 0}@media(min-width:700px){.cols{grid-template-columns:repeat(3,1fr);gap:24px}}details{border-bottom:1px solid #333}summary{padding:15px 0;font-weight:800;cursor:pointer}details a{display:block;padding:9px 0;color:#ccc}.so{display:flex;flex-wrap:wrap;gap:8px}.so a{padding:11px 16px;border:1px solid #555;border-radius:30px}small{display:block;margin-top:20px;color:#999}</style><div class="in"><h3>${e(g.nom)}</h3><p>${e(p.piedTexte)}</p>${lien('ma-tenue','Crée ta tenue','cta')}<div class="cols">${col('Boutique',boutique(''))}${col('Aide',aide(''))}${col('Informations',infos(''))}</div><div class="so">${g.whatsapp?`<a href="https://wa.me/${g.whatsapp.replace(/\D/g,'')}">WhatsApp</a>`:''}${[['Instagram',p.instagram],['TikTok',p.tiktokLien]].filter(x=>/^https:/.test(x[1])).map(x=>`<a href="${e(x[1])}">${x[0]}</a>`).join('')}</div><p>🚚 Livraison offerte<br>↺ Retour sous 14 jours<br>🔒 Paiement sécurisé</p><small>${e(g.copyright)} · <a href="#admin">Administration</a></small></div>`}});
+const bas=document.createElement('ma-pied');$('#app').after(bas);
+const majPied=()=>{bas.hidden=/^#(admin|produit-)/.test(location.hash);bas.maj()};
+addEventListener('hashchange',majPied);
+const dessinP=draw;draw=function(){dessinP();majPied()};
+const menuP=drawer;
+drawer=function(mode){menuP(mode);if(mode!='menu')return;const s=$('#side'),garde=['#q','#res','.nm-d','.grid.two'].map(x=>s.querySelector(x));
+const bloc=(t,l,o='')=>`<details class="mn" ${o}><summary>${e(tf(t))}</summary>${l}</details>`;
+s.innerHTML=`<button data-act="close">✕ ${e(tf('Fermer'))}</button><div id="m-q"></div>${lien('ma-tenue','Crée ta tenue','mn-cta')}${bloc('Boutique',boutique('mi'),'open')}<div id="m-m"></div>${bloc('Aide',aide('mi'))}${bloc('Informations',infos('mi'))}<div id="m-l"></div>`;
+const [q,res,mq,lg]=garde,mettre=(i,...n)=>s.querySelector(i).append(...n.filter(Boolean));mettre('#m-q',q,res);mettre('#m-m',mq);mettre('#m-l',lg)};
+document.head.insertAdjacentHTML('beforeend',`<style>#app footer{display:none}
+#app #tenue,#app .tn-page{background:var(--t)!important;color:var(--tt)!important;padding:32px 12px!important}
+#app #tenue :is(h2,h2 *,p,a),#app .tn-page>:is(h2,h2 *,p){color:var(--tt)!important}
+#side .mn{border-bottom:1px solid #8884}#side .mn>summary{padding:16px 4px;font-weight:900;text-transform:uppercase;cursor:pointer}#side .mn .mi{display:block;padding:13px 14px}#side .mn-cta{display:block;margin:14px 0;padding:16px;border-radius:30px;background:var(--a);color:#fff;text-align:center;font-weight:900}</style>`);
+render();
+</script>
+
+<script>
+D.general.fondTenue??='#141416';
+L.fondTenue='Couleur de fond « Crée ta tenue »';
+const teinte=()=>{const c=D.general.fondTenue||'#141416',n=parseInt(c.slice(1),16),r=document.documentElement.style;r.setProperty('--t',c);r.setProperty('--tt',(n>>16)*.3+(n>>8&255)*.59+(n&255)*.11>150?'#111111':'#ffffff')};
+const dessinT=draw;draw=function(){dessinT();teinte()};
+customElements.define('ma-avis',class extends HTMLElement{
+connectedCallback(){if(this.shadowRoot)return;
+ const t=document.createElement('template');t.innerHTML=page('accueil');const sec=t.content.querySelector('#avis');if(!sec)return;
+ sec.insertAdjacentHTML('beforeend',gal('avis'));sec.classList.add('in');
+ const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replaceAll('body.acc','').replaceAll('#app','.acc-app'),b=getComputedStyle(document.body),R=this.attachShadow({mode:'open'});
+ R.innerHTML=`<style>${css}
+:host{display:block;text-align:center;font-family:${b.fontFamily};color:${b.color}}.acc-app>section{padding:34px 16px;opacity:1!important;transform:none!important}</style><div class="acc-app"></div>`;
+ R.querySelector('.acc-app').append(document.importNode(sec,true));R.querySelectorAll('video').forEach(v=>{v.muted=true;v.play().catch(()=>{})})}});
+render();
 </script>
