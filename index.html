@@ -1905,10 +1905,10 @@ body.acc #app .hd{flex-direction:column;gap:0;margin-bottom:14px}body.acc #app .
 </style>
 <script>
 /* Rangement de l'accueil (rien n'est supprimé) + page et menu « Nos marques » */
-const ORDRE=['bannieres','collections','meilleures','affiche','marques','videos','saisons','avis','histoire','manifeste','membre','newsletter'];
+const ORDRE=['bannieres','collections','meilleures','marques','affiche','saisons','videos','avis','histoire','manifeste','membre','questions','newsletter'];
 const ranger=o=>[...ORDRE,...o.filter(k=>!ORDRE.includes(k))];
 DEF.ordre=ranger(DEF.ordre);
-if(!D.rangement){D.ordre=ranger(D.ordre);D.rangement=1}
+if(D.rangement!==2){D.ordre=ranger(D.ordre);D.rangement=2}
 const toutesMarques=()=>[...new Map([...D.marques.map(m=>m.nom),...D.produits.map(p=>p.marque)].filter(Boolean).map(n=>[slug(n),n])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
 const pageAvant=page;
 page=function(h){
@@ -2027,6 +2027,197 @@ admin=function(){if(atab!='sections')return avant();
  return `<section class="adm"><h2>Administration</h2><p class="center"><a class="btn k" href="#accueil">Voir le site</a></p>${navAdm()}<div class="box"><p>Vide = texte d’origine. Dans un titre, écris *un mot* pour le mettre en couleur.</p>${Object.entries(T).map(([k,d])=>`<label>${e(d)}<textarea data-p="textes.s_${k}">${e(val(k)||'')}</textarea></label>`).join('')}</div></section>`};
 })();
 </script>
+<!-- ===================== Accueil rangé + nouvelle FAQ ===================== -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@800;900&family=Poppins:wght@400;600;700;800&display=swap">
+<style>
+/* --- Accueil : le même en-tête pour chaque section --- */
+.eb,.fq-eb{display:flex;align-items:center;gap:9px;font:800 11.5px/1.4 Poppins,Helvetica,Arial,sans-serif;letter-spacing:.22em;text-transform:uppercase;text-align:left}
+.eb:before,.fq-eb:before{content:'';flex:none;width:18px;height:3px;border-radius:3px;background:var(--a)}
+.eb b{font-weight:800}
+body.acc #app>:is(#collections,#meilleures,#marques,#affiche,#saisons,#videos,#avis) h2{text-align:left!important;margin:8px 0 18px!important}
+body.acc #app>:is(#videos,#avis)>p{text-align:left}
+body.acc #app>section>.hd{flex-direction:row!important;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:0}
+body.acc #app>section>.hd a{flex:none;white-space:nowrap;margin-bottom:23px}
+#app>#meilleures>.eb,#app>#avis>.eb{color:#fff}
+body.acc #app>:is(#affiche,#videos){background:#f5f3f2}
+#affiche .card{background:#fff;padding:8px;border-radius:14px}
+/* Collections : une grande case puis deux côte à côte (photos entières) */
+@media(max-width:799px){
+body.acc #collections .grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+body.acc #collections .col{display:flex;flex-direction:column}
+body.acc #collections .col .pic{flex:1;border-radius:18px}
+body.acc #collections .col>span{font-size:16px!important;bottom:12px;padding:0 6px}
+body.acc #collections .col:first-child:nth-last-child(odd){grid-column:1/-1}
+body.acc #collections .col:first-child:nth-last-child(odd) .pic:not(:has(img,video)){aspect-ratio:16/10}
+body.acc #collections .col:first-child:nth-last-child(odd) .pic img{max-height:48vh}
+body.acc #collections .col:first-child:nth-last-child(odd)>span{font-size:24px!important}
+}
+/* --- FAQ --- */
+.fqx{position:relative;overflow:hidden;padding:34px 18px 44px;font-family:Poppins,Helvetica,Arial,sans-serif;color:#0d0d0d;background:linear-gradient(165deg,color-mix(in srgb,var(--a) 9%,#fff),#fff 34%,#fff 72%,color-mix(in srgb,var(--a) 6%,#fff))}
+.fqx:before{content:'FAQ';position:absolute;right:-16px;top:-4px;font:900 clamp(140px,45vw,270px)/1 'Inter Tight',Archivo,Arial,sans-serif;letter-spacing:-.06em;color:color-mix(in srgb,var(--a) 10%,transparent);pointer-events:none;animation:fqf 6s ease-in-out infinite alternate}
+@keyframes fqf{to{translate:-20px 16px}}
+.fq-in{position:relative;max-width:680px;margin:auto}
+.fq-h{font:900 clamp(34px,10.2vw,60px)/1.04 'Inter Tight',Archivo,'Arial Black',sans-serif;letter-spacing:-.035em;text-transform:uppercase;margin:12px 0 14px}
+.fq-h .l{display:block;overflow:hidden;padding:.1em 0 .05em;margin-top:-.1em}
+.fq-h .l>span{display:inline-block;transition:translate .8s cubic-bezier(.2,.9,.25,1)}
+.fq-h .l+.l>span{background:linear-gradient(var(--a),var(--a)) left bottom/100% .17em no-repeat;transition:translate .8s cubic-bezier(.2,.9,.25,1) .12s,background-size .8s cubic-bezier(.6,0,.2,1) .6s}
+.fqx.prep .fq-h .l>span{translate:0 115%}
+.fqx.prep .fq-h .l+.l>span{background-size:0 .17em}
+.fq-sub{font-size:14.5px;line-height:1.7;color:#565054}
+.fq-s{display:flex;align-items:center;gap:12px;background:#141012;color:#fff;border-radius:18px;padding:5px 18px;margin:18px 0 16px;transition:box-shadow .3s}
+.fq-s:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--a) 50%,transparent)}
+.fq-s svg{flex:none;width:20px;height:20px;stroke-width:2.4}
+.fq-s input{border:0;border-radius:0;background:none;color:#fff;padding:14px 0;margin:0;outline:0;min-width:0}
+.fq-s input::placeholder{color:#aaa4a7;font-size:14px;text-overflow:ellipsis}
+body.page-faq .float{display:none}
+.fq-chips{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:20px}
+.fqx .fq-chips button{margin:0;padding:10px 17px;border:1.5px solid #e4dedd;border-radius:40px;background:#fff;color:#0d0d0d;font:700 13px/1.4 Poppins,Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;transition:background .25s,color .25s,border-color .25s,transform .2s}
+.fqx .fq-chips button:active{transform:scale(.92)}
+.fq-chips button span{color:var(--a);font-size:11.5px;margin-left:2px}
+.fqx .fq-chips button[aria-pressed=true]{background:#0d0d0d;border-color:#0d0d0d;color:#fff}
+.fq-chips button[aria-pressed=true] span{color:color-mix(in srgb,var(--a),#fff 45%)}
+.fq-help{background:linear-gradient(135deg,color-mix(in srgb,var(--a) 34%,#0d0b0c),#0d0b0c 75%);color:#fff;border-radius:22px;padding:22px 20px 20px;margin-bottom:26px}
+.fq-help>b{display:block;font:900 21px/1.2 'Inter Tight',Archivo,'Arial Black',sans-serif;text-transform:uppercase}
+.fq-help p{margin:4px 0 16px;font-size:13.5px;color:#ddd8da}
+.fq-help>div{display:flex;gap:12px}
+.fq-help a{flex:1;text-align:center;padding:15px 8px;border-radius:12px;background:#ffffff1c;font-weight:700;font-size:13.5px}
+.fq-help a.fq-wa{background:var(--a)}
+.fq-list{display:flex;flex-direction:column;gap:12px}
+.fq-q{background:#fff;color:#0d0d0d;border:1.5px solid #ece7e6;border-radius:22px;scroll-margin-top:100px;transition:background .35s,color .35s,border-color .35s,box-shadow .35s}
+.fqx .fq-t{display:flex;align-items:center;gap:16px;width:100%;min-height:82px;margin:0;padding:18px 18px 18px 20px;background:none;color:inherit;border-radius:22px;text-align:left;font:inherit;letter-spacing:0;text-transform:none;cursor:pointer}
+.fq-t i{flex:none;width:20px;font-style:normal;font-weight:800;font-size:12px;transition:opacity .3s}
+.fq-t b{flex:1;min-width:0;font-weight:700;font-size:15.5px;line-height:1.5;text-wrap:balance}
+.fq-ic{flex:none;position:relative;width:44px;height:44px;border-radius:13px;background:#0d0d0d;transition:transform .6s cubic-bezier(.3,1.6,.45,1),background .3s}
+.fq-ic:before,.fq-ic:after{content:'';position:absolute;left:50%;top:50%;width:15px;height:2.5px;border-radius:2px;background:#fff;translate:-50% -50%}
+.fq-ic:after{rotate:90deg}
+.fq-q.on{background:#141012;border-color:#141012;color:#fff;box-shadow:0 16px 30px #0000002e}
+.fq-q.on .fq-t i{opacity:.28}
+.fq-q.on .fq-ic{background:var(--a);transform:rotate(135deg)}
+.fq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.3,.9,.3,1)}
+.fq-a>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility .45s}
+.fq-q.on .fq-a{grid-template-rows:1fr}
+.fq-q.on .fq-a>div{visibility:visible}
+.fq-txt{padding:0 20px 22px 56px;font-size:14px;line-height:1.85;color:#d9d4d6;opacity:0;translate:0 -10px;transition:opacity .25s,translate .25s}
+.fq-q.on .fq-txt{opacity:1;translate:0 0;transition:opacity .45s .14s,translate .45s .14s}
+.fq-txt p+p{margin-top:8px}
+.fq-txt a{color:color-mix(in srgb,var(--a),#fff 45%);font-weight:600;text-decoration:underline}
+.fq-vide{text-align:center;margin-top:18px;font-weight:600}
+.fqh .fq-list{margin-top:20px}
+.fq-all{display:block;margin-top:18px;padding:15px;border:2px solid #0d0d0d;border-radius:40px;text-align:center;font-weight:700;font-size:12.5px;text-transform:uppercase}
+@media(prefers-reduced-motion:reduce){.fqx:before{animation:none}.fqx *{transition:none!important}}
+</style>
+<script>
+(()=>{
+/* ---- Traductions des nouveaux textes ---- */
+Object.entries({
+'Tes questions,':'Your questions,|Tus preguntas,|Deine Fragen,|Le tue domande,|Jouw vragen,|As tuas perguntas,|أسئلتك،',
+'nos réponses.':'our answers.|nuestras respuestas.|unsere Antworten.|le nostre risposte.|onze antwoorden.|as nossas respostas.|وأجوبتنا.',
+'Pointure, livraison, retours, paiement : tout ce qu’il faut savoir avant de recevoir ta commande.':'Sizing, delivery, returns, payment: everything to know before your order arrives.|Tallas, envío, devoluciones, pago: todo lo que debes saber antes de recibir tu pedido.|Größen, Versand, Rückgabe, Zahlung: alles Wichtige, bevor deine Bestellung ankommt.|Taglie, consegna, resi, pagamento: tutto da sapere prima di ricevere il tuo ordine.|Maten, levering, retour, betaling: alles wat je moet weten voor je bestelling er is.|Tamanhos, entrega, devoluções, pagamento: tudo o que saber antes de receberes a encomenda.|المقاسات والتوصيل والإرجاع والدفع: كل ما تحتاج معرفته قبل استلام طلبك.',
+'Cherche une question (taille, retour…)':'Search a question (size, return…)|Busca una pregunta (talla, devolución…)|Frage suchen (Größe, Rückgabe…)|Cerca una domanda (taglia, reso…)|Zoek een vraag (maat, retour…)|Procura uma pergunta (tamanho, devolução…)|ابحث عن سؤال (المقاس، الإرجاع…)',
+'Cherche une question':'Search a question|Busca una pregunta|Frage suchen|Cerca una domanda|Zoek een vraag|Procura uma pergunta|ابحث عن سؤال',
+'Tailles':'Sizes|Tallas|Größen|Taglie|Maten|Tamanhos|المقاسات',
+'Paiement':'Payment|Pago|Zahlung|Pagamento|Betaling|Pagamento|الدفع',
+'Une autre question ?':'Another question?|¿Otra pregunta?|Noch eine Frage?|Un’altra domanda?|Nog een vraag?|Outra pergunta?|سؤال آخر؟',
+'On te répond sur WhatsApp.':'We’ll answer on WhatsApp.|Te respondemos por WhatsApp.|Wir antworten auf WhatsApp.|Ti rispondiamo su WhatsApp.|We antwoorden via WhatsApp.|Respondemos no WhatsApp.|نجيبك على WhatsApp.',
+'Écris-nous, on te répond.':'Write to us, we’ll reply.|Escríbenos y te respondemos.|Schreib uns, wir antworten.|Scrivici, ti rispondiamo.|Stuur ons een bericht, we antwoorden.|Escreve-nos, respondemos.|راسلنا وسنرد عليك.',
+'Page contact':'Contact page|Página de contacto|Kontaktseite|Pagina contatti|Contactpagina|Página de contacto|صفحة الاتصال',
+'Aucune question trouvée. Écris-nous, on te répond.':'No question found. Write to us, we’ll reply.|No hay resultados. Escríbenos.|Nichts gefunden. Schreib uns.|Nessuna domanda trovata. Scrivici.|Niets gevonden. Stuur ons een bericht.|Nada encontrado. Escreve-nos.|لا توجد نتائج. راسلنا.',
+'Voir toutes les questions':'See all questions|Ver todas las preguntas|Alle Fragen ansehen|Vedi tutte le domande|Alle vragen bekijken|Ver todas as perguntas|عرض كل الأسئلة',
+'La boutique':'The shop|La tienda|Der Shop|Il negozio|De winkel|A loja|المتجر',
+'Les plus demandés':'Most wanted|Los más pedidos|Sehr gefragt|I più richiesti|Meest gevraagd|Os mais procurados|الأكثر طلباً',
+'Par marque':'By brand|Por marca|Nach Marke|Per marchio|Per merk|Por marca|حسب العلامة',
+'La sélection':'The selection|La selección|Die Auswahl|La selezione|De selectie|A seleção|التشكيلة',
+'Au fil des saisons':'Season by season|Cada temporada|Durch die Saisons|Stagione dopo stagione|Per seizoen|Estação a estação|عبر المواسم',
+'Nos clients':'Our customers|Nuestros clientes|Unsere Kunden|I nostri clienti|Onze klanten|Os nossos clientes|عملاؤنا'
+}).forEach(([k,v])=>TRAD[norm(k)]=v.split('|'));
+
+/* ---- Réglages admin ---- */
+DEF.sections.questions=true;D.sections.questions??=true;
+if(!D.ordre.includes('questions'))D.ordre.splice(Math.max(0,D.ordre.indexOf('newsletter')),0,'questions');
+const champs=()=>D.faq.forEach(f=>f.theme??='');champs();
+NEW.faq={question:'Question',reponse:'Réponse',theme:''};
+L.theme='Catégorie du filtre (vide = automatique)';
+TABS.push(['questions','❓ FAQ sur l’accueil','faq']);GR['🏠 Accueil'].push('questions');
+const adminAvant=admin;admin=function(){champs();return adminAvant()};
+
+/* ---- Construction de la FAQ ---- */
+let cat='',cherche='',ouverte=null;
+const THEMES=['Tailles','Livraison','Retours','Paiement','Commande'];
+const simple=s=>String(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/’/g,"'").toLowerCase();
+const theme=f=>{if(f.theme?.trim())return f.theme.trim();const s=simple(f.question);
+return /taille|pointure/.test(s)?'Tailles':/retour|echang|retract|rembours/.test(s)?'Retours':/paiement|payer|paypal|klarna|carte bancaire/.test(s)?'Paiement':/livr|delai|colis|recois|recevoir|suivre|ou est/.test(s)?'Livraison':'Commande'};
+const PAGES_LIEES={'Suivre ma commande':'suivi','page Contact':'contact','Renoncer au contrat ici':'retractation'};
+const reponse=f=>mise(f.reponse).replace(/Suivre ma commande|page Contact|Renoncer au contrat ici/g,m=>`<a href="#${PAGES_LIEES[m]}">${m}</a>`);
+const question=(f,i,n)=>{const on=ouverte===null?n==0:i==ouverte;return `<div class="fq-q an${on?' on':''}" data-fqt="${e(theme(f))}" data-fqi="${i}"><button type="button" class="fq-t" aria-expanded="${on}" aria-controls="fqa${i}"><i>${String(n+1).padStart(2,'0')}</i><b>${e(f.question)}</b><span class="fq-ic" aria-hidden="true"></span></button><div class="fq-a" id="fqa${i}"><div><div class="fq-txt">${reponse(f)}</div></div></div></div>`};
+const entete=()=>`<div class="fq-eb an">FAQ</div><div class="fq-h" role="heading" aria-level="2"><span class="l"><span>Tes questions,</span></span><span class="l"><span>nos réponses.</span></span></div><p class="fq-sub an">Pointure, livraison, retours, paiement : tout ce qu’il faut savoir avant de recevoir ta commande.</p>`;
+function pageFaq(){
+const l=D.faq,filtres=[['','Tout',l.length],...[...new Set([...THEMES,...l.map(theme)])].map(t=>[t,t,l.filter(f=>theme(f)==t).length]).filter(x=>x[2])];
+const wa=D.general.whatsapp.replace(/\D/g,'');
+return `<section class="fqx"><div class="fq-in">${entete()}
+<label class="fq-s an"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="fq-s" type="search" autocomplete="off" placeholder="Cherche une question (taille, retour…)" aria-label="Cherche une question" value="${e(cherche)}"></label>
+<div class="fq-chips">${filtres.map(([v,t,n])=>`<button type="button" class="an" data-fqc="${e(v)}" aria-pressed="${v==cat}">${e(t)} <span>${n}</span></button>`).join('')}</div>
+<div class="fq-help an"><b>Une autre question ?</b><p>${wa?'On te répond sur WhatsApp.':'Écris-nous, on te répond.'}</p><div>${wa?`<a class="fq-wa" target="_blank" rel="noopener" href="${e(waLink('Bonjour, j’ai une question.'))}">WhatsApp</a>`:''}<a href="#contact">Page contact</a></div></div>
+<div class="fq-list">${l.map((f,i)=>question(f,i,i)).join('')}</div>
+<p class="fq-vide" hidden>Aucune question trouvée. Écris-nous, on te répond.</p></div></section>`}
+/* Sur l’accueil : 4 questions, seulement celles dont la réponse est complète */
+function accueilFaq(){
+const l=D.faq.map((f,i)=>[f,i]).filter(([f])=>f.question&&f.reponse&&!mise(f.reponse).includes('class="manque"')).slice(0,4);
+return l.length?`<section class="fqx fqh" id="questions"><div class="fq-in">${entete()}<div class="fq-list">${l.map(([f,i],n)=>question(f,i,n)).join('')}</div><a class="fq-all an" href="#faq">Voir toutes les questions</a></div></section>`:''}
+
+const pageAvant=page;
+page=function(h){
+if(h=='faq')return pageFaq();
+const html=pageAvant(h);
+return D.sections.questions?html.replace('<section class="center soc">',m=>accueilFaq()+m):html};
+
+/* ---- Recherche, filtres, ouverture ---- */
+const calme=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function filtrerFaq(anime){
+const s=$('.fqx:not(.fqh)');if(!s)return;const k=simple(cherche.trim());let n=0;
+s.querySelectorAll('.fq-q').forEach(q=>{const ok=(!cat||q.dataset.fqt==cat)&&simple(q.textContent).includes(k);q.hidden=!ok;if(!ok)return;
+if(anime){q.classList.remove('att');if(!calme())q.animate([{opacity:0,translate:'0 26px',scale:'.96'},{opacity:1,translate:'0 0',scale:'1'}],{duration:450,delay:n*60,easing:'cubic-bezier(.2,.9,.3,1.15)',fill:'backwards'})}n++});
+s.querySelector('.fq-vide').hidden=n>0;
+s.querySelectorAll('[data-fqc]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fqc==cat))}
+document.addEventListener('input',ev=>{if(ev.target.id=='fq-s'){cherche=ev.target.value;filtrerFaq(true)}});
+document.addEventListener('click',ev=>{
+const c=ev.target.closest('[data-fqc]');if(c){cat=c.dataset.fqc;filtrerFaq(true);return}
+const t=ev.target.closest('.fq-t');if(!t)return;const q=t.parentElement,ouvrir=!q.classList.contains('on');
+q.parentElement.querySelectorAll('.fq-q').forEach(x=>{const on=x==q&&ouvrir;x.classList.toggle('on',on);x.firstElementChild.setAttribute('aria-expanded',on)});
+ouverte=ouvrir?+q.dataset.fqi:-1;
+if(ouvrir)setTimeout(()=>{if(q.getBoundingClientRect().top<90)q.scrollIntoView({behavior:'smooth'})},470)});
+
+/* ---- Apparitions au défilement ---- */
+let io,hashAnime=null,arrivee=0,image=0;
+function animerFaq(){
+io?.disconnect();
+if(location.hash!==hashAnime){hashAnime=location.hash;arrivee=performance.now()}
+if(calme())return;
+const neuf=performance.now()-arrivee<1500,cibles=$$('.fqx .an, .fqx .fq-h').filter(el=>neuf||el.getBoundingClientRect().top>=innerHeight);
+cibles.forEach(el=>el.classList.contains('fq-h')?el.closest('.fqx').classList.add('prep'):el.classList.add('att'));
+const obs=io=new IntersectionObserver(es=>{let n=0;es.forEach(x=>{if(!x.isIntersecting)return;const el=x.target;obs.unobserve(el);
+if(el.classList.contains('fq-h')){el.closest('.fqx').classList.remove('prep');return}
+el.classList.remove('att');
+el.animate([{opacity:0,translate:'0 34px',scale:'.95'},{opacity:1,translate:'0 0',scale:'1'}],{duration:650,delay:Math.min(n++,9)*75,easing:'cubic-bezier(.2,.9,.25,1.12)',fill:'backwards'})})});
+const lancer=()=>{if(io===obs)cibles.forEach(el=>obs.observe(el))};
+setTimeout(lancer,Math.max(neuf?250:0,1100-performance.now()))}
+
+/* ---- Petit titre au-dessus de chaque section de l’accueil ---- */
+const PETITS={collections:'La boutique',meilleures:'Les plus demandés',marques:'Par marque',affiche:'La sélection',saisons:'Au fil des saisons',avis:'Nos clients'};
+function entetes(){
+if(!['','#accueil'].includes(location.hash))return;
+for(const k in PETITS){const s=$('#app>#'+k);if(s&&!s.querySelector(':scope>.eb'))s.insertAdjacentHTML('afterbegin',`<div class="eb">${PETITS[k]}</div>`)}
+$('#app>#videos>p')?.classList.add('eb')}
+CIBLES.push(['#app .eb','gauche']);
+
+const drawAvant=draw;let hashVu=null;
+draw=function(){
+if(location.hash!==hashVu){hashVu=location.hash;cat=cherche='';ouverte=null}
+drawAvant();document.body.classList.toggle('page-faq',location.hash=='#faq');entetes();filtrerFaq(false);
+cancelAnimationFrame(image);image=requestAnimationFrame(animerFaq)};
+render();
+})();
+</script>
+
 <script>
 /* ===== Mise en ligne Supabase ===== */
 (()=>{
