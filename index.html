@@ -3258,7 +3258,7 @@ const perdu=()=>box('Page introuvable',`<p class="center">Cette page n’existe 
 const R={merci,'paiement-refuse':refus,oubli,'email-envoye':envoye,'nouveau-mdp':nouveau,'mdp-change':change};
 page=h=>Object.hasOwn(R,h)?R[h]():h&&!/^(accueil|admin|compte|panier|commande|suivi|faq|contact|nos-marques|ma-tenue|retractation|(c|p|produit)-.*)$/.test(h)&&!(h in D.sections)&&!document.getElementById(h)?perdu():p0(h);
 account=()=>{const h=a0();return users[me]||auth!='in'?h:h.replace('<p role="alert">','<p class="center"><a href="#oubli"><u>Mot de passe oublié ?</u></a></p><p role="alert">')};
-draw=function(){d0();document.body.classList.toggle('clair',location.hash!='#admin')};
+draw=function(){d0();document.body.classList.toggle('clair',false)};
 document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-mdp]');if(!t)return;const dire=m=>$('#err').textContent=m;
 if(t.dataset.mdp=='envoyer'){const v=$('#omail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(v))return dire('Écris un email valide.');mail=v;location.hash='email-envoye';return}
 const a=$('#m1').value;if(a.length<6)return dire('6 caractères minimum.');if(a!=$('#m2').value)return dire('Les deux mots de passe sont différents.');
@@ -3459,3 +3459,46 @@ html body .dk-tray a :is(img,video){min-width:0;min-height:0;object-fit:contain!
 #app#app #bannieres .slide>.bgm~.over :is(h3,p,button){margin-top:4px;margin-bottom:4px}
 #app#app #bannieres .slide>.bgm~.over .cd{margin:6px 0;padding:8px 16px}
 </style>
+
+<style>html body button[aria-label="TikTok"]{box-shadow:0 0 0 1px #ffffff80}</style>
+
+<style id="anti-tremblement">
+#app #bannieres .bgm,#app #bannieres .bgm>*,#app .sai>a{scale:none!important;translate:none!important;opacity:1!important}
+</style>
+
+
+<style id="rouge-noir">
+html{background:#120404}
+html body:not(#_):not(:has(#app>.adm)){background:repeating-linear-gradient(180deg,#050101 0,#1a0606 350px,#3a0a0b 700px,#1a0606 1050px,#050101 1400px)!important}
+html body:not(#_):not(:has(#app>.adm))::before{display:none!important}
+html body #app#app#app:not(:has(>.adm)),html body #app#app#app>section:not(.hero,.adm),html body #app#app#app>#bannieres,html body #pied#pied{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #app#app#app>section h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app :is(h2 .br,h2 em,h1 em,.br){background:none!important;color:#e58f8f!important;-webkit-text-fill-color:#e58f8f!important}
+html body #app#app#app>#marques .mq :is(h3,u,small,p){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app .fm button:not(.on){background:#270A0A!important;color:#fff!important;border-color:#5a1516!important}
+/* Texte promo de la bannière en doré */
+html body #app#app#app>#bannieres .slide :is(.xm,h3,.big,p){color:#f2cf8d!important;-webkit-text-fill-color:#f2cf8d!important}
+html body #app#app#app>#bannieres .slide .cd{background:#120404d9!important;border:1px solid #f2cf8d66}
+html body #app#app#app>#bannieres .slide .cd,html body #app#app#app>#bannieres .slide .cd *{color:#f2cf8d!important;-webkit-text-fill-color:#f2cf8d!important}
+/* Rouge sombre partout, plus de blocs blancs */
+html:root:root{--a:#8f1114!important;--grad:linear-gradient(135deg,#8f1114,#6d0b0d 50%,#45060a)!important}
+html body #app .tick,html body #tick#tick{background:#45060a!important}
+html body #app#app#app>#affiche,html body #app#app#app>#affiche :is(.dk,.dk-wrap){background:transparent!important}
+html body #app#app#app :is(.bs-all,#commandes,#bloc-commandes>*,#videos a.btn,#videos>a){background:#1c0808!important;color:#fff!important}
+html body #app#app#app #bloc-commandes :is(h2,h3,h4,p,b,small,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app>section#affiche#affiche{background:radial-gradient(110% 55% at 50% 35%,#3a0a0bb3,transparent 75%)!important}
+/* Barre de raccourcis : fixe au lieu de « collante », pour ne plus trembler */
+html body #app#app#app>nav.nav-r{position:relative!important;top:auto!important;transform:none!important;background:#120404!important;border:0!important;z-index:5}
+html body #app#app#app>nav.nav-r.fixe{position:fixed!important;top:var(--haut,64px)!important;left:0;right:0}
+html body #app#app#app>nav.nav-r button{background:#270A0A!important;color:#fff!important;border-color:#5a1516!important}
+</style>
+<script id="barre-stable">
+(()=>{const app=document.getElementById('app');let io;
+function suivre(){const n=app.querySelector(':scope>nav.nav-r');if(!n||n.previousElementSibling?.className=='repere')return;
+app.querySelectorAll(':scope>.repere').forEach(e=>e.remove());io?.disconnect();
+const r=document.createElement('div'),h=document.getElementById('head').offsetHeight;r.className='repere';n.before(r);n.style.setProperty('--haut',h+'px');
+io=new IntersectionObserver(([v])=>{const f=!v.isIntersecting&&v.boundingClientRect.top<=h+1;r.style.height=f?n.offsetHeight+'px':'';n.classList.toggle('fixe',f)},{rootMargin:'-'+h+'px 0px 0px 0px'});
+r.style.minHeight='1px';r.style.marginBottom='-1px';io.observe(r)}
+const sombre=()=>{const r=document.getElementById('bloc-commandes')?.shadowRoot;if(r&&!r.getElementById('sombre')){const t=document.createElement('style');t.id='sombre';t.textContent='div.box.box.box.box{background:#160606!important;background-color:#160606!important;border-color:#3a0a0b!important}.box.box.box h2,.box.box.box h2 *{color:#fff!important;-webkit-text-fill-color:#fff!important}';r.append(t)}};
+new MutationObserver(()=>{suivre();sombre()}).observe(app,{childList:true,subtree:true});suivre();sombre();setTimeout(sombre,600)})();
+</script>
