@@ -77,7 +77,8 @@ aside.menu{top:calc(82px + env(safe-area-inset-top,0px));left:10px;right:auto;bo
 #app#app#app#app #avis .marq .rev>.pic{aspect-ratio:3/4!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:16px!important;overflow:hidden}
 #app#app#app#app #avis .marq .pic:not(:has(img,video)){background:#2a2424!important}
 #app#app#app#app #avis .marq .pic :is(img,video){width:100%!important;height:100%!important;object-fit:cover!important}
-</style></head><body>
+</style><style>#app#app .brand>.br,#app#app .col>.br,#app#app section.center>h2.br{width:fit-content;margin-left:auto!important;margin-right:auto!important}</style>
+</head><body>
 <div id="load"></div><header id="head"></header><main id="app"></main><aside id="side"></aside><div id="pop" hidden></div><a class="btn float" id="wa" target="_blank" aria-label="WhatsApp">✆</a>
 <script>
 const P=(nom,marque,prix,ancien,categorie='Chaussures',tailles='36,37,38,39,40,41,42,43,44')=>({nom,marque,categorie,prix,ancien,tailles,description:'Décrivez votre produit ici.',image:'',image2:'',bestseller:true,alaffiche:true});
@@ -388,8 +389,16 @@ if(m&&m.sous.length)return `<section class="center"><h2 class="br">${e(m.nom)}</
 return h.startsWith('c-')?liste(h.slice(2)):page0(h)};
 const admin0=admin;
 admin=function(){let h=admin0();
-if(atab=='marques')h=h.replace('<div class="box">',()=>'<div class="box"><h4>Ajouter une case « Choisis ta marque »</h4><label>Section<select id="am-c">'+D.menu.map((m,i)=>`<option value="${i}">${e(m.nom)}</option>`).join('')+'<option value="-1">+ Nouvelle section</option></select></label><input id="am-n" placeholder="Nom de la nouvelle section (si « + Nouvelle section »)"><input id="am-m" placeholder="Nom de la marque"><button type="button" class="wide" data-addm>+ Ajouter la case</button><p id="am-r" role="status"></p><h4>Images des cases « Choisis ta marque »</h4>'+D.menu.flatMap(m=>m.sous.map(b=>{const s=slug(m.nom+' '+b);return `<details><summary>${e(m.nom)} : ${e(b)}</summary>${field(D.cases[s]||'','cases.'+s,'image')}</details>`})).join(''));
+if(atab=='marques')h=h.replace('<div class="box">',()=>'<div class="box"><h4>Ajouter une case « Choisis ta marque »</h4><label>Section<select id="am-c">'+D.menu.map((m,i)=>`<option value="${i}">${e(m.nom)}</option>`).join('')+'<option value="-1">+ Nouvelle section</option></select></label><input id="am-n" placeholder="Nom de la nouvelle section (si « + Nouvelle section »)"><input id="am-m" placeholder="Nom de la marque"><button type="button" class="wide" data-addm>+ Ajouter la case</button><p id="am-r" role="status"></p><h4>Images des cases « Choisis ta marque »</h4>'+D.menu.flatMap(m=>m.sous.map(b=>{const s=slug(m.nom+' '+b);return `<details><summary>${e(m.nom)} : ${e(b)}</summary><label>Nom de la marque<input data-nom value="${e(b)}"></label><button type="button" class="wide" data-ren data-box="${D.menu.indexOf(m)}.${m.sous.indexOf(b)}">Renommer</button><button type="button" class="wide" data-del data-box="${D.menu.indexOf(m)}.${m.sous.indexOf(b)}">Supprimer la case</button>${field(D.cases[s]||'','cases.'+s,'image')}</details>`})).join(''));
 return h};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-ren][data-box],[data-del][data-box]');if(!t)return;
+const [i,j]=t.dataset.box.split('.').map(Number),m=D.menu[i],old=m&&m.sous[j];if(old==null)return;const a=slug(m.nom+' '+old);
+if(t.hasAttribute('data-del')){if(!confirm('Supprimer la case « '+old+' » de '+m.nom+' ?'))return;m.sous.splice(j,1);delete D.cases[a]}
+else{const n=t.parentElement.querySelector('[data-nom]').value.trim();if(!n||n==old)return;
+if(m.sous.some((x,k)=>k!=j&&slug(x)==slug(n)))return alert('Ce nom existe déjà dans cette section.');
+m.sous[j]=n;const z=slug(m.nom+' '+n);if(z!=a&&D.cases[a]){D.cases[z]=D.cases[a];delete D.cases[a]}
+D.produits.forEach(p=>{if(p.marque==old&&p.categorie==m.nom)p.marque=n})}
+save();render()});
 
 const draw0=draw;
 draw=function(){
@@ -3593,7 +3602,7 @@ html body:not(#_):not(:has(#app>.adm)){background:repeating-linear-gradient(180d
 html body:not(#_):not(:has(#app>.adm))::before{display:none!important}
 html body #app#app#app:not(:has(>.adm)),html body #app#app#app>section:not(.hero,.adm),html body #app#app#app>#bannieres,html body #pied#pied{background:transparent!important;border:0!important;box-shadow:none!important}
 html body #app#app#app>section h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
-html body #app#app#app :is(h2 .br,h2 em,h1 em,.br){background:none!important;color:#e58f8f!important;-webkit-text-fill-color:#e58f8f!important}
+html body #app#app#app :is(h2 .br,h2 em,h1 em,.br){background:linear-gradient(90deg,#e31b1b 0,#ff5c5c 45%,#fff 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:#e31b1b!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;padding-inline:.12em}
 html body #app#app#app>#marques .mq :is(h3,u,small,p){color:#fff!important;-webkit-text-fill-color:#fff!important}
 html body #app#app#app .fm button:not(.on){background:#270A0A!important;color:#fff!important;border-color:#5a1516!important}
 /* Texte promo de la bannière en doré */
