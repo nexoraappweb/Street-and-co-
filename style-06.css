@@ -1,0 +1,24 @@
+@charset "utf-8";
+
+/* ================= Animations au défilement ================= */
+#app,#pied{overflow-x:clip}
+.reveal{opacity:1!important;transform:none!important}
+.fiche.neuf .pd>div:last-child>*{animation:none}
+.att{opacity:0!important}
+.att .g-track i{animation-play-state:paused!important}
+#prog{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);height:3px;z-index:17;pointer-events:none;background:linear-gradient(90deg,#CA0808,#CA0808,#FF8A8A);transform-origin:0 50%;scale:0 1}
+[dir=rtl] #prog{transform-origin:100% 50%}
+header{transition:box-shadow .3s}header.colle{box-shadow:0 6px 18px #0000001f}
+header>a>*{transition:scale .35s cubic-bezier(.2,1.4,.4,1)}header.colle>a>*{scale:.86}
+h2.souligne:after{content:'';display:block;width:56px;height:4px;margin:7px auto 0;border-radius:4px;background:linear-gradient(90deg,#CA0808,#CA0808);transition:scale .7s .25s cubic-bezier(.2,.9,.3,1)}
+h2.souligne.att:after{scale:0 1}
+.hd h2.souligne:after,.reco h2.souligne:after,#avis-produit~.reco h2.souligne:after{margin-left:0}
+.sai>a{transform-origin:50% 0}
+.sai>a:after{content:'';position:absolute;inset:0;background:#0E0B0B;opacity:var(--ombre,0);pointer-events:none;z-index:2}
+.fiche.v2 .photos{transform-origin:50% 100%}
+.mot{transition:opacity .15s linear}
+@media(prefers-reduced-motion:no-preference){@supports (animation-timeline:view()){
+.row>:is(.card,.tt,.rev){animation:entree linear both;animation-timeline:view(inline);animation-range:entry 0% entry 100%}
+@keyframes entree{from{scale:.82;opacity:.4}}
+}}
+@media(prefers-reduced-motion:reduce){#prog,header>a>*{transition:none}header.colle>a>*{scale:1}h2.souligne:after{transition:none}}

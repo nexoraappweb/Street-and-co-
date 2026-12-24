@@ -1,0 +1,25 @@
+@charset "utf-8";
+
+html{background:#120404}
+html body:not(#_):not(:has(#app>.adm)){background:repeating-linear-gradient(180deg,#050101 0,#1a0606 350px,#3a0a0b 700px,#1a0606 1050px,#050101 1400px)!important}
+html body:not(#_):not(:has(#app>.adm))::before{display:none!important}
+html body #app#app#app:not(:has(>.adm)),html body #app#app#app>section:not(.hero,.adm),html body #app#app#app>#bannieres,html body #pied#pied{background:transparent!important;border:0!important;box-shadow:none!important}
+html body #app#app#app>section h2{color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app :is(h2 .br,h2 em,h1 em,.br){background:none!important;color:#e58f8f!important;-webkit-text-fill-color:#e58f8f!important}
+html body #app#app#app>#marques .mq :is(h3,u,small,p){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app .fm button:not(.on){background:#270A0A!important;color:#fff!important;border-color:#5a1516!important}
+/* Texte promo de la bannière en doré */
+html body #app#app#app>#bannieres .slide :is(.xm,h3,.big,p){color:#f2cf8d!important;-webkit-text-fill-color:#f2cf8d!important}
+html body #app#app#app>#bannieres .slide .cd{background:#120404d9!important;border:1px solid #f2cf8d66}
+html body #app#app#app>#bannieres .slide .cd,html body #app#app#app>#bannieres .slide .cd *{color:#f2cf8d!important;-webkit-text-fill-color:#f2cf8d!important}
+/* Rouge sombre partout, plus de blocs blancs */
+html:root:root{--a:#8f1114!important;--grad:linear-gradient(135deg,#8f1114,#6d0b0d 50%,#45060a)!important}
+html body #app .tick,html body #tick#tick{background:#45060a!important}
+html body #app#app#app>#affiche,html body #app#app#app>#affiche :is(.dk,.dk-wrap){background:transparent!important}
+html body #app#app#app :is(.bs-all,#commandes,#bloc-commandes>*,#videos a.btn,#videos>a){background:#1c0808!important;color:#fff!important}
+html body #app#app#app #bloc-commandes :is(h2,h3,h4,p,b,small,span){color:#fff!important;-webkit-text-fill-color:#fff!important}
+html body #app#app#app#app#app#app>section#affiche#affiche{background:radial-gradient(110% 55% at 50% 35%,#3a0a0bb3,transparent 75%)!important}
+/* Barre de raccourcis : fixe au lieu de « collante », pour ne plus trembler */
+html body #app#app#app>nav.nav-r{position:relative!important;top:auto!important;transform:none!important;background:#120404!important;border:0!important;z-index:5}
+html body #app#app#app>nav.nav-r.fixe{position:fixed!important;top:var(--haut,64px)!important;left:0;right:0}
+html body #app#app#app>nav.nav-r button{background:#270A0A!important;color:#fff!important;border-color:#5a1516!important}

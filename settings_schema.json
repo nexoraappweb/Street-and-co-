@@ -1,0 +1,359 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Street and Co",
+    "theme_version": "1.0.0",
+    "theme_author": "Street and Co",
+    "theme_documentation_url": "https://help.shopify.com",
+    "theme_support_url": "https://help.shopify.com"
+  },
+  {
+    "name": "Images du site",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Une image choisie ici remplace celle de l’administration du site. Laisse la case vide pour garder l’image actuelle."
+      },
+      {
+        "type": "header",
+        "content": "Général"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_logo",
+        "label": "Logo"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_histoire",
+        "label": "Image « Histoire »"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_offert",
+        "label": "Article offert"
+      },
+      {
+        "type": "header",
+        "content": "Bannières du haut"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_banniere_1",
+        "label": "Bannière 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_banniere_2",
+        "label": "Bannière 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_banniere_3",
+        "label": "Bannière 3"
+      },
+      {
+        "type": "header",
+        "content": "Collections"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_1",
+        "label": "Collection 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_2",
+        "label": "Collection 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_3",
+        "label": "Collection 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_4",
+        "label": "Collection 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_5",
+        "label": "Collection 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_collection_6",
+        "label": "Collection 6"
+      },
+      {
+        "type": "header",
+        "content": "Saisons"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_saison_1",
+        "label": "Saison 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_saison_2",
+        "label": "Saison 2"
+      },
+      {
+        "type": "header",
+        "content": "Marques"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_1",
+        "label": "Marque 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_2",
+        "label": "Marque 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_3",
+        "label": "Marque 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_4",
+        "label": "Marque 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_5",
+        "label": "Marque 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_marque_6",
+        "label": "Marque 6"
+      },
+      {
+        "type": "header",
+        "content": "Photos clients / ambassadeurs"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_1",
+        "label": "Photo client 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_2",
+        "label": "Photo client 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_3",
+        "label": "Photo client 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_4",
+        "label": "Photo client 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_5",
+        "label": "Photo client 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_6",
+        "label": "Photo client 6"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_7",
+        "label": "Photo client 7"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_8",
+        "label": "Photo client 8"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_9",
+        "label": "Photo client 9"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_10",
+        "label": "Photo client 10"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_11",
+        "label": "Photo client 11"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_avis_12",
+        "label": "Photo client 12"
+      },
+      {
+        "type": "header",
+        "content": "Vos messages"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_1",
+        "label": "Message 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_2",
+        "label": "Message 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_3",
+        "label": "Message 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_4",
+        "label": "Message 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_5",
+        "label": "Message 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_6",
+        "label": "Message 6"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_7",
+        "label": "Message 7"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_message_8",
+        "label": "Message 8"
+      },
+      {
+        "type": "header",
+        "content": "Commandes du jour"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_1",
+        "label": "Commande 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_2",
+        "label": "Commande 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_3",
+        "label": "Commande 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_4",
+        "label": "Commande 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_5",
+        "label": "Commande 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_6",
+        "label": "Commande 6"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_7",
+        "label": "Commande 7"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_commande_8",
+        "label": "Commande 8"
+      },
+      {
+        "type": "header",
+        "content": "Stock"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_1",
+        "label": "Stock 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_2",
+        "label": "Stock 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_3",
+        "label": "Stock 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_4",
+        "label": "Stock 4"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_5",
+        "label": "Stock 5"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_6",
+        "label": "Stock 6"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_7",
+        "label": "Stock 7"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_stock_8",
+        "label": "Stock 8"
+      },
+      {
+        "type": "header",
+        "content": "Idées de tenues"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_look_1",
+        "label": "Tenue 1"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_look_2",
+        "label": "Tenue 2"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_look_3",
+        "label": "Tenue 3"
+      },
+      {
+        "type": "image_picker",
+        "id": "img_look_4",
+        "label": "Tenue 4"
+      }
+    ]
+  }
+]

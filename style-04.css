@@ -1,0 +1,61 @@
+@charset "utf-8";
+
+#app>.soc,#app>footer,.avc>.pic{display:none}
+.phs{display:flex;direction:ltr;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 0 6px}
+.phs>.pic{flex:0 0 min(64vw,250px);aspect-ratio:4/5;scroll-snap-align:start;cursor:pointer}
+.phs>.pic>*{object-fit:contain!important;transform:none!important}
+.phn{text-align:center}
+#pied{color:#FFFFFF;padding:32px 18px 96px}
+#pied .pg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;max-width:1100px;margin:auto}
+#pied .pg>:first-child{grid-column:1/-1}
+#pied h4{color:#FFFFFF;margin:0 0 8px}
+#pied a{display:block;padding:5px 0;overflow-wrap:anywhere}
+#pied img{height:52px}
+#pied .rs{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:28px 0 16px}
+#pied .rs a{width:46px;height:46px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#0E0B0B}
+#pied .rs .s-instagram{background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)}
+#pied .rs .s-snapchat{background:#fffc00;color:#000}
+#pied .rs .s-facebook{background:#1877f2}
+#pied .rs .s-youtube{background:#f00}
+#pied .rs .s-whatsapp{background:#25d366}
+#pied .bas{text-align:center;font-size:12px;border-top:1px solid #fff3;padding-top:12px}
+#pied .bas a{display:inline;text-decoration:underline;margin-left:10px}
+@media(min-width:800px){#pied .pg{display:flex}#pied .pg>*{flex:1}}
+.sai{display:flex;flex-direction:column;gap:18px;max-width:1100px;margin:auto}
+.sai>a{position:sticky;top:calc(96px + env(safe-area-inset-top,0px));display:flex;align-items:flex-end;aspect-ratio:4/5;max-height:70vh;width:100%;overflow:hidden;border-radius:24px;color:#FFFFFF;background:linear-gradient(160deg,#9cc4e4,#23456b 55%,#0b1830);box-shadow:0 -8px 24px #0004}
+.sai>a:nth-child(2n){background:linear-gradient(160deg,#f4b36b,#a03a2a 55%,#0E0B0B)}
+.sai>a>img,.sai>a>video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;object-fit:cover!important}
+.sai>a>span{position:relative;width:100%;padding:90px 20px 22px;background:linear-gradient(#0000,#000d)}
+.sai h3{font-size:clamp(28px,8vw,42px);margin:0 0 6px}.sai p{margin-bottom:14px}
+.sai b{display:inline-block;background:#161010;color:#FFFFFF;border-radius:40px;padding:11px 20px;font-size:12px;text-transform:uppercase}
+@media(min-width:800px){.sai{flex-direction:row}.sai>a{position:relative;top:0;flex:1}}
+/* Fiche compacte */
+.fiche{padding:0 16px 10px}.fiche .pd{gap:8px}
+.fiche .gal2>.pic{aspect-ratio:5/4;max-height:44vh;width:100%}
+.dots{margin:6px 0 0}.dots button{width:42px;height:42px}
+.marque{margin-top:4px;font-size:11px}.fiche h1{font-size:23px}.noteg{margin:2px 0;font-size:12px}
+.prix b{font-size:27px}.eco{font-size:12px;padding:1px 8px;margin:2px 0}
+.urg{display:flex;flex-wrap:wrap;gap:6px}.urg p{margin:3px 0;padding:4px 10px;border-radius:20px;font-size:12px}
+.offre{padding:8px 10px;margin:6px 0;border-radius:14px;font-size:13px}.offre:empty{display:none}.offre .code{margin:4px 0 0;font-size:15px;padding:2px 2px 2px 10px}.offre .code button{padding:7px 14px}.offre .cd{margin:4px 0 0}
+.fiche h4{margin:8px 0 4px}.fiche .tailles{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:5px}.fiche .tailles button{min-width:0;padding:8px 0}
+.fiche .cta{padding:13px;margin-top:6px}
+.gar{grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.gar div{padding:6px 2px;font-size:9.5px;line-height:1.25;border-radius:10px}.gar i{font-size:18px}
+.fiche summary{padding:7px 0;font-size:13px}
+#avis-produit,#avis-produit~section{padding:12px 16px}
+#avis-produit h2,#avis-produit~section h2{font-size:19px;margin-bottom:8px;text-align:left}
+.phs>.pic{flex-basis:min(38vw,170px)}@media(max-width:799px){.phn{display:none}}
+#avis-produit~section .card{flex-basis:min(42vw,200px)}
+/* Barre cadeau */
+.kdo{background:var(--surf,var(--card));border:1px solid #8883;border-radius:14px;padding:8px 12px;margin:8px 0;font-size:12.5px}
+.jauge{position:relative;height:12px;border-radius:20px;background:#8883;margin:7px 10px 3px 0;direction:ltr}
+.jauge i{position:absolute;left:0;top:0;bottom:0;border-radius:20px}.jauge .sim{background:#CA080844}
+.jauge .plein{background:linear-gradient(45deg,var(--a) 25%,#CA0808 0 50%,var(--a) 0 75%,#CA0808 0) 0 0/20px 20px;animation:remplir 1s cubic-bezier(.3,1.3,.5,1),defile 1s linear infinite}
+@keyframes remplir{from{width:var(--de)}}@keyframes defile{to{background-position:20px 0}}
+.jauge span{position:absolute;right:-10px;top:-10px;font-size:21px}
+.kdo.ok .plein{background:linear-gradient(90deg,#FF8A8A,#FF8A8A)}.kdo.ok span{animation:fete .5s 4 alternate}
+@keyframes fete{to{transform:scale(1.5) rotate(18deg)}}
+/* Animations */
+.fiche.neuf .photos .pic>img{animation:zoomin .8s backwards}@keyframes zoomin{from{transform:scale(1.14);opacity:0}}
+.fiche.neuf .pd>div:last-child>*{animation:monte .45s backwards}.fiche.neuf .pd>div:last-child>:nth-child(n+4){animation-delay:.08s}.fiche.neuf .pd>div:last-child>:nth-child(n+7){animation-delay:.16s}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}}
+.tailles button:not(.line){animation:pop .3s}@keyframes pop{50%{transform:scale(1.15)}}
